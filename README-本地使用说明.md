@@ -15,12 +15,12 @@
 Chrome 地址栏右侧的「安装」图标，或菜单 →「投放、保存和分享」→「安装网页应用 / 创建快捷方式」。
 安装后可离线使用；掌握进度、字号、主题存在本机 localStorage。
 
-## 公网访问（临时上线）
-- 当前公网地址：`https://choir-priorities-cst-phillips.trycloudflare.com/index.html`（2026-12-27 上线时用 Cloudflare 快速隧道生成；带 `noindex`，搜索引擎不收录）。
-- 原理：公网请求通过隧道转回本机 `127.0.0.1:8123`。**本机开机、本地服务与隧道进程在跑时才能打开**；重启后地址会变。
-- 重开方法：在本目录运行 `./启动公网隧道.sh`，它会打印新的公网地址。
-- 若要固定网址的长期上线（GitHub Pages / Cloudflare Pages / Netlify），需要本人先在浏览器登录对应账号（目前均未登录），再把本目录静态文件传上去即可；脚本与文件都不用改。
-- 说明：参考的「发育生物学复习站点」实际只做了本地文件与 PWA，当年并未上线部署。
+## 正式在线地址
+
+- **https://hentai-joshu.github.io/**（GitHub Pages 永久发布，不依赖本机开机或隧道）
+- 仓库：`hentai-joshu/hentai-joshu.github.io`（main 分支根目录，含 `.nojekyll`）。
+- 首次打开需联网，之后 Service Worker 会缓存整站，支持离线查看和「添加到主屏幕」安装。
+
 
 ## 更新
 课程笔记有改动后：编辑对应 `第N次 YYYY-MM-DD/总结.md` → 在本目录运行 `python3 build_site.py` → 刷新页面（service worker 会自动换缓存）。若换到别的机器，注意脚本里 `ROOT` 指向课程文件夹的绝对路径需按该机修改。
