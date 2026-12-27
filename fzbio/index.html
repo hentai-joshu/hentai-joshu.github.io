@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="发育复习">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>发育生物学 期末复习</title>
+<style>
+:root{
+  --bg:#f7f6f3; --fg:#1b1a18; --muted:#6c6861; --line:#e3dfd8;
+  --card:#fffdf8; --accent:#8a5a2b; --accent-fg:#fff; --star:#b8392b; --hl:#ffe6a0;
+  --fs:17px;
+}
+[data-theme=dark]{
+  --bg:#141413; --fg:#e7e4de; --muted:#9b968c; --line:#2d2c29;
+  --card:#1d1c1a; --accent:#d8a468; --accent-fg:#1b1a18; --star:#ff8f7d; --hl:#5c4a1f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:var(--fs);line-height:1.78;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;overflow-wrap:break-word}
+h1,h2,h3,h4{line-height:1.42}
+#bar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;flex:1;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:2px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font-size:15px;padding:8px 0;
+  border-radius:9px;font-family:inherit;font-weight:500}
+.tab.active{background:var(--accent);color:var(--accent-fg)}
+.icon{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:11px;
+  padding:9px 11px;font-size:15px;font-family:inherit;line-height:1}
+.view{display:none;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+.view.active{display:block}
+.metacard{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px 15px;margin:14px 12px 6px}
+.mtitle{font-weight:700;font-size:1.06em;margin-bottom:10px}
+.mrow{display:flex;gap:9px;font-size:.86em;line-height:1.7;margin:5px 0;color:var(--muted)}
+.mk{flex:0 0 auto;color:var(--accent);font-weight:600}
+.mv{flex:1;color:var(--fg)}
+.mrow.legend{border-top:1px solid var(--line);padding-top:9px;margin-top:10px;color:var(--muted)}
+.toc{padding:6px 12px}
+.tocch{border-bottom:1px solid var(--line)}
+.tocch summary{display:flex;align-items:center;gap:8px;padding:13px 2px;cursor:pointer;list-style:none;font-weight:600}
+.tocch summary::-webkit-details-marker{display:none}
+.tname{flex:1;font-size:1em}
+.badge{font-size:.72em;color:var(--star);border:1px solid var(--line);border-radius:20px;padding:1px 7px}
+.tocch summary::after{content:"\203A";color:var(--muted);transform:rotate(90deg);transition:transform .15s;font-size:1.1em}
+.tocch[open] summary::after{transform:rotate(-90deg)}
+.subs{padding:0 0 10px 12px}
+.sub{display:block;padding:8px 0;font-size:.88em;color:var(--muted);text-decoration:none}
+.sub.first{color:var(--accent);font-weight:600}
+.tocfoot{margin-top:18px;font-size:.78em;color:var(--muted);line-height:1.7}
+.readingbar{display:flex;align-items:center;gap:6px;padding:10px 12px 2px;font-size:.8em;color:var(--muted)}
+.fs{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;
+  padding:5px 9px;font-size:12px;font-family:inherit}
+.fs.on{border-color:var(--accent);color:var(--accent)}
+#doc{padding:8px 15px 40px;max-width:46em;margin:0 auto}
+#doc h1{font-size:1.3em;margin:.5em 0 .9em}
+#doc h2{font-size:1.18em;margin:2em 0 .7em;padding-left:10px;border-left:4px solid var(--accent);scroll-margin-top:64px}
+#doc h3{font-size:1.02em;margin:1.5em 0 .5em;color:var(--accent);scroll-margin-top:64px}
+#doc h4{font-size:.98em;margin:1.2em 0 .4em;scroll-margin-top:64px}
+#doc p{margin:.7em 0}
+#doc ul,#doc ol{margin:.6em 0;padding-left:1.35em}
+#doc li{margin:.45em 0}
+#doc ul.sub{padding-left:1.1em;margin:.3em 0}
+#doc ul.sub li{font-size:.95em;color:var(--muted)}
+#doc blockquote{margin:1em 0;padding:9px 13px;border-left:3px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:.9em;border-radius:0 8px 8px 0}
+#doc hr{border:0;border-top:1px solid var(--line);margin:1.8em 0}
+.star{color:var(--star);font-weight:700;font-size:.9em}
+.tw{overflow-x:auto;margin:1em 0;-webkit-overflow-scrolling:touch;border-radius:10px}
+table{border-collapse:collapse;font-size:.84em;min-width:100%}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.6}
+th{background:var(--card);font-weight:600;white-space:nowrap}
+.flash{animation:fl 1.4s ease-out}
+@keyframes fl{0%,55%{background:var(--hl)}100%{background:transparent}}
+#view-cards{padding:14px 13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:.82em;color:var(--muted)}
+.filters select,.filters .chk{border:1px solid var(--line);background:var(--card);color:var(--fg);
+  border-radius:9px;padding:7px 9px;font-size:13px;font-family:inherit}
+.chk{display:flex;align-items:center;gap:5px;cursor:pointer}
+.prow{display:flex;justify-content:space-between;font-size:.78em;color:var(--muted);margin:4px 2px}
+.progress{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.flashcard{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px 17px;min-height:200px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.chip{font-size:.72em;color:var(--muted);letter-spacing:.03em}
+.term{font-size:1.16em;font-weight:700}
+.def{font-size:.94em;line-height:1.85}
+.def strong{color:var(--accent)}
+.hint{font-size:.72em;color:var(--muted);text-align:right;margin-top:auto}
+.acts{display:flex;gap:9px;margin-top:13px}
+.acts button{flex:1;padding:14px 8px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);font-size:15px;font-family:inherit;font-weight:500}
+.acts .bad{color:var(--star);border-color:var(--star)}
+.acts .good{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.nav{display:flex;gap:9px;margin-top:9px}
+.nav button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);font-size:13px;font-family:inherit}
+#top{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:20;
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);font-size:17px;display:none;align-items:center;justify-content:center;font-family:inherit}
+body.in-text.top #top{display:flex}
+#searchWrap{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+.hidden{display:none !important}
+.sbar{display:flex;gap:8px;margin-bottom:10px}
+#q{flex:1;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:11px;
+  padding:11px 13px;font-size:16px;font-family:inherit}
+#qclose{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;
+  padding:11px 13px;font-size:14px;font-family:inherit}
+#results{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ritem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);
+  background:transparent;color:var(--fg);font-family:inherit;padding:11px 3px;font-size:.9em;line-height:1.6}
+.rctx{font-size:.74em;color:var(--accent);margin-bottom:2px}
+.rempty{color:var(--muted);font-size:.85em;padding:20px 4px;text-align:center}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+@media print{
+  :root{--bg:#fff;--fg:#000;--muted:#444;--line:#c9c4bb;--card:#fff;--accent:#000;--hl:transparent}
+  html,body{background:#fff !important;color:#000 !important;font-size:11pt;line-height:1.62}
+  #bar,.readingbar,#top,#searchWrap,.filters,.acts,.nav,.progress,.prow,.tocfoot,.hint{display:none !important}
+  .view{display:none !important;padding:0 !important}
+  #view-text{display:block !important}
+  #doc h2{break-before:page;page-break-before:always}
+  #doc h2:first-of-type{break-before:auto;page-break-before:auto}
+  #doc li,#doc p,#doc tr{break-inside:avoid;page-break-inside:avoid}
+  @page{margin:15mm 13mm}
+}
+</style>
+</head>
+<body>
+<header id="bar">
+  <div class="tabs">
+    <button class="tab active" data-view="toc">目录</button>
+    <button class="tab" data-view="text">全文</button>
+    <button class="tab" data-view="cards">自测</button>
+  </div>
+  <a class="icon" href="../" title="切换到中医学（研）复习站" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🌿</a>
+  <button class="icon" id="btnSearch" aria-label="搜索">搜索</button>
+  <button class="icon" id="btnTheme" aria-label="主题">◐</button>
+</header>
+
+<section id="view-toc" class="view active">
+<div class="metacard">
+<div class="mtitle">发育生物学 期末复习笔记（2026-2027 秋冬）</div>
+<div class="mrow"><span class="mk">考试</span><span class="mv">2027-01-08（周五）10:30–12:30，紫金港东1A-209，座位 17</span></div>
+<div class="mrow"><span class="mk">教师</span><span class="mv">陈军、余超；2.0 学分</span></div>
+<div class="mrow"><span class="mk">题型（据 2022–2025 历年回忆卷）</span><span class="mv">名词解释 10×2 分｜中文选择 10×1｜英文选择 10×1｜判断 10×1｜简答 5–6 题×5 分｜论述 20 分</span></div>
+<div class="mrow"><span class="mk">考频分布</span><span class="mv">第 6、7 章（动物生殖）约 33%；第 18–21 章、第 10/11 章（脊椎动物）各约 15%；其余章分散</span></div>
+<div class="mrow"><span class="mk">倒计时</span><span class="mv" id="cd">—</span></div>
+<div class="mrow legend"><span class="star">★</span> = 历年卷真题 / 老师课上强调的高频点</div>
+</div>
+<div class="toc">
+<details class="tocch"><summary><span class="tname">绪论 发育生物学概论</span><span class="badge">★12</span></summary><div class="subs"><a class="sub first" data-target="ch1">整章</a><a class="sub" data-target="ch1-1">必背名词</a><a class="sub" data-target="ch1-2">绪论要点（选择/判断高发）</a><a class="sub" data-target="ch1-3">作业型实验设计题（方法要点）</a><a class="sub" data-target="ch1-4">三种特化模式对比（简答常考）</a><a class="sub" data-target="ch1-5">第3章 差异基因表达</a></div></details>
+<details class="tocch"><summary><span class="tname">第2、3章 发育模式的机制（补充）</span></summary><div class="subs"><a class="sub first" data-target="ch2">整章</a></div></details>
+<details class="tocch"><summary><span class="tname">第4章 细胞通讯：形态发生的机制</span><span class="badge">★4</span></summary><div class="subs"><a class="sub first" data-target="ch3">整章</a><a class="sub" data-target="ch3-1">必背名词（名词解释格式，2–3 句可直接背）</a><a class="sub" data-target="ch3-2">四条旁分泌通路（老师：“考试往往是要考的”；Wnt/β-catenin“考点最多”）</a><a class="sub" data-target="ch3-3">Notch（近分泌）</a><a class="sub" data-target="ch3-4">易混点／判断陷阱</a><a class="sub" data-target="ch3-5">可能题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第5章 干细胞：潜能与干细胞巢</span><span class="badge">★3</span></summary><div class="subs"><a class="sub first" data-target="ch4">整章</a><a class="sub" data-target="ch4-1">必背名词</a><a class="sub" data-target="ch4-2">三个巢的机制链（简答模板）</a><a class="sub" data-target="ch4-3">易混点</a><a class="sub" data-target="ch4-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第6章 性别决定与配子发生（<span class="star">★</span>考频最高，约 33% 的一半）</span><span class="badge">★7</span></summary><div class="subs"><a class="sub first" data-target="ch5">整章</a><a class="sub" data-target="ch5-1">必背名词</a><a class="sub" data-target="ch5-2">机制分步骤</a><a class="sub" data-target="ch5-3">易混/易错判断点</a><a class="sub" data-target="ch5-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第7章 受精</span><span class="badge">★6</span></summary><div class="subs"><a class="sub first" data-target="ch6">整章</a><a class="sub" data-target="ch6-1">必背名词</a><a class="sub" data-target="ch6-2">机制分步骤</a><a class="sub" data-target="ch6-3">易混/易错判断点</a><a class="sub" data-target="ch6-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第8章 卵裂、囊胚、原肠运动与体轴形成</span><span class="badge">★3</span></summary><div class="subs"><a class="sub first" data-target="ch7">整章</a><a class="sub" data-target="ch7-1">必背名词</a><a class="sub" data-target="ch7-2">卵裂—囊胚对照（选择/简答主力）</a><a class="sub" data-target="ch7-3">原肠运动六种方式</a><a class="sub" data-target="ch7-4">其他必记</a><a class="sub" data-target="ch7-5">易混点</a></div></details>
+<details class="tocch"><summary><span class="tname">第9章 果蝇体轴形成机制</span><span class="badge">★5</span></summary><div class="subs"><a class="sub first" data-target="ch8">整章</a><a class="sub" data-target="ch8-1">必背名词</a><a class="sub" data-target="ch8-2">三层次网络（论述骨架）</a><a class="sub" data-target="ch8-3">前后轴三套系统（简答/论述）</a><a class="sub" data-target="ch8-4">突变体表型分析（对症表）</a><a class="sub" data-target="ch8-5">背腹与易混点</a><a class="sub" data-target="ch8-6">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第10、11章 早期胚胎发育与体轴形成（考频约 15%）</span><span class="badge">★6</span></summary><div class="subs"><a class="sub first" data-target="ch9">整章</a><a class="sub" data-target="ch9-1">必背名词</a><a class="sub" data-target="ch9-2">机制与实验分步</a><a class="sub" data-target="ch9-3">易混/易错判断点</a><a class="sub" data-target="ch9-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第12章 鸟类与哺乳类早期发育、胚外结构</span><span class="badge">★13</span></summary><div class="subs"><a class="sub first" data-target="ch10">整章</a><a class="sub" data-target="ch10-1">必背名词</a><a class="sub" data-target="ch10-2">机制与实验分步</a><a class="sub" data-target="ch10-3">易混/易错判断点</a><a class="sub" data-target="ch10-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第18章 外胚层器官发生</span><span class="badge">★6</span></summary><div class="subs"><a class="sub first" data-target="ch11">整章</a><a class="sub" data-target="ch11-1">必背名词</a><a class="sub" data-target="ch11-2">机制与实验分步</a><a class="sub" data-target="ch11-3">易混/易错判断点</a><a class="sub" data-target="ch11-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第19章 中胚层的特化与器官发生</span><span class="badge">★8</span></summary><div class="subs"><a class="sub first" data-target="ch12">整章</a><a class="sub" data-target="ch12-1">必背名词</a><a class="sub" data-target="ch12-2">机制与流程</a><a class="sub" data-target="ch12-3">易混/易错判断点</a><a class="sub" data-target="ch12-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第20章 内胚层：消化与呼吸管道</span><span class="badge">★3</span></summary><div class="subs"><a class="sub first" data-target="ch13">整章</a><a class="sub" data-target="ch13-1">必背名词</a><a class="sub" data-target="ch13-2">机制与流程</a><a class="sub" data-target="ch13-3">易混/易错判断点</a><a class="sub" data-target="ch13-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">第21、22章 变态与再生</span><span class="badge">★12</span></summary><div class="subs"><a class="sub first" data-target="ch14">整章</a><a class="sub" data-target="ch14-1">必背名词</a><a class="sub" data-target="ch14-2">机制与流程</a><a class="sub" data-target="ch14-3">易混/易错判断点</a><a class="sub" data-target="ch14-4">题型</a></div></details>
+<details class="tocch"><summary><span class="tname">复习建议</span></summary><div class="subs"><a class="sub first" data-target="ch15">整章</a><a class="sub" data-target="ch15-1">一、按分值分配时间（不是按章节顺序）</a><a class="sub" data-target="ch15-2">二、四轮推进（12-25 至 01-08，约两周）</a><a class="sub" data-target="ch15-3">三、明确可以放弃的部分</a><a class="sub" data-target="ch15-4">四、考前最后一遍的顺序</a><a class="sub" data-target="ch15-5">五、资料来源与可靠性说明</a></div></details>
+<details class="tocch"><summary><span class="tname">背诵优先级总表</span></summary><div class="subs"><a class="sub first" data-target="ch16">整章</a></div></details>
+<div class="tocfoot">共 16 个板块 · 123 张名词卡（★88）· 93 处 ★<br>内容依据 2026-2027 秋冬 14 次课课件与字幕整理</div>
+</div>
+</section>
+
+<section id="view-text" class="view">
+<div class="readingbar">
+  <span>字号</span>
+  <button class="fs" data-fs="15">小</button>
+  <button class="fs" data-fs="17">中</button>
+  <button class="fs" data-fs="19">大</button>
+  <button class="fs" data-fs="22">特大</button>
+</div>
+<article id="doc">
+<h1>发育生物学 期末复习笔记（2026-2027 秋冬）</h1>
+<ul><li>考试：2027-01-08（周五）10:30–12:30，紫金港东1A-209，座位 17</li><li>教师：陈军、余超；2.0 学分</li><li>题型（据 2022–2025 历年回忆卷）：名词解释 10×2 分｜中文选择 10×1｜英文选择 10×1｜判断 10×1｜简答 5–6 题×5 分｜论述 20 分</li><li>考频分布：第 6、7 章（动物生殖）约 33%；第 18–21 章、第 10/11 章（脊椎动物）各约 15%；其余章分散</li></ul>
+<blockquote><p>本笔记按章整理，术语取自课件原文。<span class="star">★</span> 为历年卷/老师强调的高频点。</p></blockquote>
+<hr>
+<h2 id="ch1">绪论 发育生物学概论</h2>
+<h3 id="ch1-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>发育 development</strong>：多细胞生物的受精卵经细胞增殖、分化，从无到有、由简到繁自我构建与自我组织个体的过程及其中各种复杂变化；本质是基因型按严格时空时序转换为表型。</li><li><span class="star">★</span><strong>先成论 preformation / 后成论（渐成论）epigenesis</strong>：先成论认为胚胎预先存在于精子或卵中、发育只是长大（18 世纪极端化为“套装理论”）；后成论认为胚胎由简到繁逐渐形成，Aristotle 赞成，Wolff《发生论》奠定基础。</li><li><span class="star">★</span><strong>细胞分化 cell differentiation</strong>：同一受精卵来源的细胞经囊胚、原肠胚、神经胚等相继阶段逐渐出现差异，产生形态结构、生理功能与生化特征均不同的细胞类型。</li><li><span class="star">★</span><strong>细胞定型 commitment</strong>：细胞被赋予特定“使命/命运”并进入程序性分化的过程；此时尚无特化形态与生化特征，但已确定分化程序，含特化与决定两个阶段。</li><li><span class="star">★</span><strong>特化 specification</strong>：细胞已向特定类型转变，命运仍可被外界信号逆转，分离培养仍按原命运发育。</li><li><span class="star">★</span><strong>决定 determination</strong>：细胞已确定分化方向并进入该类型的分化程序，正常发育中不可逆，改变环境仍发育为该类型。</li><li><span class="star">★</span><strong>自主特化 autonomous specification</strong>：由卵裂球分得的形态发生决定子决定命运，胚胎如自我分化各部分组装成的镶嵌体；分离后仍形成其负责结构，缺失则该结构缺失。</li><li><span class="star">★</span><strong>条件型（调整型）特化 conditional specification</strong>：相邻细胞通过相互作用决定一方或双方命运；早期分离一个卵裂球，其余细胞可改变命运填补空缺，仍成完整个体。</li><li><span class="star">★</span><strong>合包体特化 syncytial specification</strong>：卵质不分裂，细胞核特化取决于所处细胞质中形态素（Bicoid、Nanos）浓度梯度；见于大部分昆虫。</li><li><span class="star">★</span><strong>细胞质定域 cytoplasmic localization</strong>：形态发生决定子在卵质中分区分布，卵裂时被准确分配到一定卵裂球，从而决定细胞分化方向。</li><li><span class="star">★</span><strong>母源基因效应 maternal gene effect</strong>：母体基因在卵子发生中已编码早期卵裂与发育程序，并决定胚胎体轴及细胞分化大格局；去除合子核的受精卵仍能发育成囊胚。</li><li><span class="star">★</span><strong>印迹基因 imprinted gene</strong>：配子发生中 DNA 甲基化几乎全被抹去，但约 100 个哺乳动物基因保留甲基化且精、卵来源不同；剂量必须适当，确保子代经有性生殖产生。</li><li><strong>遗传补偿效应 GCR</strong>：敲低基因出现表型而完全敲除突变体反而正常；因突变体中补偿基因表达上调弥补功能缺失（Rossi 2015 egfl7；Ma、El-Brolosy 2019 阐明机制）。</li></ul>
+<h3 id="ch1-2">绪论要点（选择/判断高发）</h3>
+<ul><li><strong>von Baer 四法则</strong>：一般特征比特化特征出现早；由一般发育出特化；胚胎不经历低等动物成体阶段而是逐渐远离之；高等动物早期胚胎只与低等动物早期胚胎相似。</li><li>Weismann 决定子假说 → 镶嵌型发育；Roux 1888 蛙 2 细胞期烫死其一得半个胚胎（实验不完善：死细胞仍与活细胞相连）；Driesch 1891 海胆卵裂球分离得 2/4 个完整小胚胎 → 调整型发育。</li><li>实验胚胎学方法：缺失实验、分离实验、联合（重组）实验、移植实验；另有体外诱导实验与细胞谱系追踪（fate map）。</li><li>模式动物：海胆（受精、早期胚胎）、线虫（雌雄同体 959 体细胞 + 2000 生殖细胞，雄 1031 + 1000）、果蝇（遗传学、基因表达调控）、爪蟾（胚胎诱导与细胞互作）、斑马鱼（早期发育、器官发生与再生、药筛）、小鼠。</li><li>八个基本过程：受精、卵裂、原肠、器官发生、变态、配子发生、再生、衰老。</li></ul>
+<h3 id="ch1-3">作业型实验设计题（方法要点）</h3>
+<ul><li><strong>转录因子找下游/上游</strong>：<ul class="sub"><li>下游：过表达/敲低后 RNA-seq 取差异基因；抗 TF 抗体 ChIP-seq 得全基因组结合位点；候选启动子做 ChIP-qPCR、EMSA、酵母单杂交、荧光素酶报告基因验证。</li><li>上游：启动子截短 + 报告基因定位调控区；酵母单杂交筛文库；DNA pull-down；生信预测基序后用 ChIP 验证。互作因子：酵母双杂、CoIP、FRET。</li><li>判“直接”：ChIP 有结合 + 表达改变 + 启动子基序突变后响应消失。</li></ul></li><li><strong>斑马鱼条件性敲除（Cas9/gRNA）</strong>：①组织特异或可诱导启动子驱动 Cas9（CreER、热激、rtTA/TRE、UAS/GAL4 放大）；②U6 启动子驱动靶向关键外显子的 gRNA。杂交后仅在表达 Cas9 的细胞产生双链断裂，NHEJ 造成移码 indel。验证：靶点测序（T7E1/扩增子测序）、该组织 RNA/蛋白缺失、表型局限于该组织、dCas9 或无 gRNA 对照。</li><li><strong>遗传学细胞谱系追踪</strong>：位点特异重组酶永久标记某类细胞及全部后代，克服染料稀释。例：cmlc2 启动子驱动可诱导 CreER，β-actin2 驱动 loxP-DsRed-loxP-EGFP；诱导后心肌及后代永久绿，再生后新生心肌若为绿 = 原心肌增殖、红 = 其他来源。</li><li><strong>正向遗传筛选 + 图位克隆</strong>：ENU 为烷化剂，使胸腺嘧啶乙基化致 A→T 转换，点突变约 1–2 Mb 一个、约 1/700 配子（EMS 用于植物，G:C→A:T，5×10⁻⁴~5×10⁻²）；处理雄鱼→杂交→F2/F3 按表型筛；克隆：粗定位→中定位→精细定位→区间候选基因测序→互补实验。</li><li><strong>证明“敲低有表型、敲除正常”是遗传补偿</strong>：突变体中注射该基因 morpholino 仍正常→排除脱靶；野生型注同 MO 出现表型；突变体中旁系同源基因上调；敲低补偿基因可使突变体出现表型；上游涉及 NMD 识别含提前终止密码子的突变 mRNA。</li></ul>
+<h3 id="ch1-4">三种特化模式对比（简答常考）</h3>
+<ul><li><strong>自主型</strong>：决定子预定位→细胞自主；海鞘、线虫、栉水母、环节动物、软体动物。海鞘 Styela partita 卵质四区：透明→表皮、黄色新月区（肌细胞质 myoplasm）→肌肉、灰色新月区→脊索与神经管、灰色卵黄区→消化道；线虫 P-颗粒非对称分配决定原生殖细胞；挤压 B4.1 使分裂沟移位或显微注射肌细胞质，可使原定表皮细胞形成肌肉→命运由细胞质决定子而非细胞核决定。</li><li><strong>条件型</strong>：位置与相互作用决定；脊椎动物及少数无脊椎动物。海胆 2、4 细胞分离仍得完整个体，8 细胞后动、植物极分离只成外胚层/内胚层→决定子 8 细胞时定位；小鼠 2–8 细胞单个卵裂球均可成滋养层与内细胞团。</li><li><strong>合包体</strong>：果蝇等，合胞体核按形态素浓度获得位置身份。</li><li>两者仅程度差异：调整型胚胎同样存在细胞质定域；判定物种机制用卵裂球分离培养、缺失、移植实验。</li><li>决定不可逆：果蝇成虫盘移植 9 年约 1800 次分裂后仍按原方向分化。</li><li>分化细胞保留完整基因组：Gurdon 1962 蝌蚪肠上皮核移植、Dolly 1997 乳腺细胞核移植、Yamanaka iPSC。</li></ul>
+<h3 id="ch1-5">第3章 差异基因表达</h3>
+<ul><li>转录调控：DNA 甲基化（CG 上成 5-甲基胞嘧啶、可传子细胞；启动子甲基化抑制转录）、组蛋白修饰、转录激活/抑制因子。</li><li>转录后：可变剪接、转运、mRNA 稳定性与翻译效率、m6A 修饰、microRNA；翻译后：蛋白加工修饰。</li><li>总纲：定型、决定、分化并非遗传物质不可逆改变，而是差异基因表达。</li></ul>
+<hr>
+<h2 id="ch2">第2、3章 发育模式的机制（补充）</h2>
+<ul><li>三胚层动物早期发育基本过程：受精→卵裂→囊胚→原肠（形成 endoderm / mesoderm / ectoderm）→器官发生。</li><li>卵裂方式与卵黄含量、分布密切相关（动物极少卵黄、植物极多卵黄）：全裂（均黄卵→辐射型、螺旋型、两侧对称型、转动型；中量卵黄→移位辐射裂）／不全裂（端黄卵→盘状卵裂、两侧对称不全裂；中央黄卵→表面卵裂）。</li><li>原肠期细胞运动方式：分层、内陷、内卷、外包、内迁。</li></ul>
+<hr>
+<h2 id="ch3">第4章 细胞通讯：形态发生的机制</h2>
+<h3 id="ch3-1">必背名词（名词解释格式，2–3 句可直接背）</h3>
+<ul><li><span class="star">★</span><strong>形态发生 morphogenesis</strong>：不同细胞并非随机排列，而是整合成具有三维空间结构和特定功能的组织与器官的构建过程；同种细胞也可构建成不同形态。</li><li><strong>近分泌相互作用 juxtacrine interaction</strong>：一个细胞表面的膜蛋白与相邻细胞表面受体直接结合，配体不扩散；分同种结合与杂合结合。</li><li><span class="star">★</span><strong>旁分泌相互作用 paracrine interaction</strong>：细胞合成分泌的可扩散蛋白（旁分泌因子 paracrine factor / 生长分化因子 GDF）经短距离扩散诱导邻近细胞改变。</li><li><strong>钙粘蛋白 cadherins</strong>：钙依赖的细胞粘附分子，胞外域介导同型细胞粘附，胞内经连环素 catenins 连接肌动蛋白骨架，调节细胞形态与迁移；按组织分 E- / P- / N-cadherin。</li><li><strong>整合素 integrins</strong>：α、β 两亚基组成的细胞外基质受体，在折叠（失活）与伸展（活化）间切换，经 talin、vinculin 传至 α-actinin 改变细胞骨架，整合胞内外信号决定细胞命运。</li><li><span class="star">★</span><strong>上皮-间充质转化 EMT</strong>：上皮细胞失去 E-cadherin、获得 N-cadherin，脱离上皮层成为可迁移间充质细胞；见于神经嵴分散、体节形成、损伤修复与癌转移。（老师明言“考试也会经常考到”）</li><li><span class="star">★</span><strong>诱导与感应力 induction and competence</strong>：相邻两种细胞互作使一方或双方改变分化方向称诱导；诱导者 inducer 发信号，感应者 responder 应答，其应答能力称感应力，取决于感应因子（如 Pax6 只在头部表达，故躯干不能被视泡诱导成晶状体）。</li><li><strong>指导性／允许性相互作用</strong>：指导性指无诱导信号则感应细胞不能按特定途径分化（视泡诱导晶状体）；允许性指细胞已特化，只需基质（fibronectin、laminin）允许其特性显现。</li><li><strong>成形素 morphogen</strong>：分泌到胞外、以浓度梯度诱导邻近细胞不同命运的可溶性分子；合胞体发育中转录因子梯度也算成形素（如 Activin 梯度诱导不同基因表达）。</li></ul>
+<h3 id="ch3-2">四条旁分泌通路（老师：“考试往往是要考的”；Wnt/β-catenin“考点最多”）</h3>
+<ul><li><strong>FGF（受体酪氨酸激酶 RTK）</strong>：配体二聚体经基质转运 → 结合受体使受体二聚化 → 酪氨酸激酶自磷酸化 → 招募接头蛋白 → 激活 Ras → MAPKKK → MAPKK → MAPK → 磷酸化转录因子 → 转录靶基因。FGF8 参与体节、四肢、晶状体（诱导 L-Maf）；FGF7 即角质细胞生长因子。FGF 亦可经 JAK-STAT（非受体酪氨酸激酶）起作用；FGFR3 持续磷酸化 STAT1 致致死性畸胎侏儒症。</li><li><strong>Hedgehog</strong>：无 Hh 时受体 Patched 抑制 Smoothened，Ci 被固定在微管上裂解，裂解型 Ci 入核为<strong>转录抑制因子</strong>；Hh 结合 Ptc 后解除对 Smo 的抑制，Ci 不被裂解，入核成<strong>激活因子</strong>。Shh 管神经管分化与附肢形成；菊苣碱抑制胆固醇合成 → Shh 转运受阻 → 独眼羊。</li><li><strong>Wnt</strong>：富含半胱氨酸糖蛋白，共价结合脂类（棕榈酰化）才能分泌。三条途径：经典途径稳定 β-catenin 入核促转录；非经典激活 Rho GTPase 改变形状、极性、运动；Ca²⁺ 途径经 PLC 产生 DAG+IP3 使内质网释放 Ca²⁺。</li><li><strong>TGF-β 超家族</strong>：配体结合 TβRII → 受体 II 二聚化并与 TβRI 结合 → 受体 II 磷酸化激活受体 I → 受体 I 磷酸化 Smad → 与 Smad4 组成复合体入核。BMP 走 Smad1/5，TGF-β、activin、Nodal 走 Smad2/3。</li><li><strong>运输机制</strong>：自由扩散、外吐、脂蛋白微粒；需蛋白聚糖／结合蛋白保护；丝状伪足与初级纤毛作信号源与接收器；细胞外囊泡、迁移小体亦参与。</li></ul>
+<h3 id="ch3-3">Notch（近分泌）</h3>
+<p>Notch 与相邻细胞膜上的 Delta 结合 → 受体构象改变、胞内段被切割入核 → 与 CSL 类转录因子结合激活靶基因 → 两细胞走向<strong>两种不同命运</strong>（侧向抑制）；器官发育（肾、胰、心）与神经系统极重要。</p>
+<h3 id="ch3-4">易混点／判断陷阱</h3>
+<ul><li>钙粘蛋白决定分选的是<strong>类型＋数量</strong>两者；热力学模型：粘附力大的细胞聚在内部，相似的随机排列。斑马鱼 E-cadherin 突变体停滞在<strong>外包</strong>阶段。</li><li>成形素是“浓度决定命运”，非“有无决定命运”。</li><li>叶酸与神经管闭合：叶酸缺乏是<strong>风险相关因素</strong>（一碳单位代谢影响增殖），不能说“叶酸直接闭合神经管”；闭合的诱导核心是 Shh 与 BMP 拮抗（Noggin、Chordin）。</li><li>表皮-间充质互导可跨种，但<strong>感应组织的反应具种特异性</strong>。</li></ul>
+<h3 id="ch3-5">可能题型</h3>
+<p>名词解释（上述均出自作业原题）；简答：“四条旁分泌通路机制＋举例”“旁分泌因子扩散机制”“Notch 分子机制”“细胞亲和性由什么决定、什么力介导迁移”。</p>
+<hr>
+<h2 id="ch4">第5章 干细胞：潜能与干细胞巢</h2>
+<h3 id="ch4-1">必背名词</h3>
+<ul><li><strong>干细胞 stem cell</strong>：具自我更新分裂能力，且子代可分化成多种细胞；存在于特定组织者称组织特异（成体）干细胞。</li><li><span class="star">★</span><strong>胚胎干细胞 ESC</strong>：来自囊胚内细胞团 ICM，可无限增殖并保持未分化，能产生身体任何细胞类型。</li><li><strong>iPSC</strong>：分化细胞（如成纤维细胞）导入因子体外脱分化获得的多能干细胞（Yamanaka，2012 诺奖）。</li><li><span class="star">★</span><strong>干细胞巢 niche</strong>：维持干细胞自我更新与分化抉择的微环境，含物理（巢结构、ECM、粘附、机械力、密度）与化学（内分泌、旁分泌、近分泌因子）调节，另有细胞质决定因子（不对称分裂）、转录与表观调控。</li><li><span class="star">★</span><strong>类器官 organoid</strong>：干细胞体外培养成具三维结构、含多种细胞类型、结构与功能类似体内器官的培养物。</li></ul>
+<h3 id="ch4-2">三个巢的机制链（简答模板）</h3>
+<ul><li><strong>小鼠 ICM／Hippo</strong>：滋养外胚层底部 E-cadherin 与 ICM 顶端粘附 → 激活 Amot → Hippo 激酶级联 → Yap/Taz 不能入核、在胞质降解 → 不表达 Cdx2；Oct4 启动全能性。</li><li><strong>果蝇卵巢</strong>：Cap 细胞经 E-cadherin 粘附生殖干细胞 GSC，分泌 TGF-β 家族信号激活胞内 BMP 通路抑制 Bam；ECM 限制信号扩散；不对称分裂把子细胞推出巢 → 失去信号 → 表达 Bam → 分化为包囊细胞。</li><li><strong>肠道隐窝</strong>：潘氏细胞 Wnt3a 维持 CBC 干性，Dll4 激活 Notch 促增殖细胞向分泌型分化；间质细胞 Wnt2b 与 Bmp4 形成相反梯度（Wnt 维持干性，Bmp 在隐窝顶部促分化）。</li><li><strong>骨髓 HSC</strong>：骨内膜区低氧为长期静息干细胞，血管周高氧为短期、分裂旺盛；成骨细胞分泌 angiopoietin-1、thrombopoietin 维持静息，CXCL12 维持静息，夜间交感神经释放 noradrenaline 下调 CXCL12 促分裂迁移。</li></ul>
+<h3 id="ch4-3">易混点</h3>
+<ul><li>ESC 属全能／多能（可产生胚内＋胚外），成体干细胞为多潜能（限组织）；滋养层只形成胚外结构，胚胎本体来自 ICM。</li><li>小头症类器官模型：CDK5RAP2 突变 → 对称分裂减少、放射状胶质细胞增多而干细胞池减少。</li></ul>
+<h3 id="ch4-4">题型</h3>
+<p>名词解释（ESC、niche、iPSC、organoid、全能／多能）；简答“成体干细胞巢调节机制（三例）”；选择/判断常考 Hippo-Yap、Bam、Wnt-Bmp 相反梯度。</p>
+<hr>
+<h2 id="ch5">第6章 性别决定与配子发生（<span class="star">★</span>考频最高，约 33% 的一半）</h2>
+<h3 id="ch5-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>原生殖细胞 PGCs</strong>：胚胎早期产生的、具有分化为生殖细胞潜能的细胞；不由性腺本身产生，而在别处形成后经趋化因子引导迁移到生殖嵴。进入性腺后仍为双潜能，最终发育为精子还是卵子取决于性腺环境。</li><li><span class="star">★</span><strong>生殖质 germ plasm</strong>：卵子中以特殊蛋白质和 mRNA 定位形成的细胞质成分，含生殖质的细胞被决定为生殖细胞。“惰性基因组假说”认为其成分抑制转录与翻译，使细胞被禁止变成其他类型。</li><li><span class="star">★</span><strong>初级性别决定 primary sex determination</strong>：由双潜能性腺发育成睾丸还是卵巢所决定的性别。哺乳类严格由染色体决定，Y 染色体短臂上的 Sry 基因编码睾丸决定因子 TDF。</li><li><span class="star">★</span><strong>次级性别决定 secondary sex determination</strong>：由性腺分泌的激素决定的性腺外表型（雄：阴茎、精囊、前列腺；雌：阴道、子宫颈、子宫、输卵管、乳腺）。分胚胎器官发生期与青春期两期。</li><li><span class="star">★</span><strong>精子变态 spermiogenesis</strong>：圆形精子细胞经形态分化成为成熟精子的过程；核内组蛋白被鱼精蛋白 protamine 取代而高度浓缩，高尔基体形成顶体泡，线粒体后移成线粒体环，中心粒形成鞭毛，多余细胞质抛弃。</li><li><span class="star">★</span><strong>卵泡闭锁 follicle atresia</strong>：卵泡在发育途中以细胞凋亡方式退化消失；出生时数百万初级卵母细胞，一生仅约 400 个成熟。</li><li><span class="star">★</span><strong>极体 polar body</strong>：卵子减数分裂时细胞质不均等分配所产生的小细胞，几乎不含细胞质；可视为完全退化的卵细胞，发育中不再起作用。</li><li><strong>灯刷染色体 lampbrush chromosome</strong>：双线期卵母细胞染色体解聚形成的侧环结构，环上正活跃转录 RNA；是卵母细胞储备母源 mRNA 的形态学证据。</li><li><strong>MPF</strong>：由调节亚基 cyclin B 与催化亚基 P34（周期蛋白依赖型激酶）组成的复合物，驱动细胞进入 M 期。（作业清单写作 MFP，课件原文为 MPF）</li><li><strong>雄激素不敏感综合征 AIS</strong>：雄激素受体突变使受体失去功能，睾酮虽能入胞但不能作为转录因子起效，XY 个体发育出女性表型。</li><li><strong>雌雄嵌合体 gynandromorph</strong>：身体部分区域雄性、部分雌性的个体。果蝇由早期一个核丢失 X 染色体造成，XO 细胞表现雄性、XX 细胞表现雌性，说明每个细胞自主“决定”性别。</li></ul>
+<h3 id="ch5-2">机制分步骤</h3>
+<p><strong>1. 哺乳类性别决定证据链（Sry→Sox9 vs Wnt4→β-catenin）</strong></p>
+<ol><li>起点：早期胚胎有双潜能性腺 + 两套导管（Müllerian 管=雌、Wolffian 管=雄）。</li><li>Sry 定位证据：TDF 在 Y 短臂；XX 男性（约 1/20000）带 Y 区域 1 易位、XY 女性缺失该区；XX+Sry 转基因小鼠发育为雄性；Sry 点突变或移码使蛋白不能结合/弯曲 DNA 则成 XY 女性。</li><li>Sry 结构：35,000 bp 区域编码 223 个氨基酸多肽，含 HMG 盒 DNA 结合域，是转录因子；也可能在前体 mRNA 剪接水平起作用；还可诱导趋化因子使中肾细胞迁入 XY 性腺，再由中肾细胞诱导上皮成为支持细胞。</li><li>Sox9（常染色体睾丸决定基因）：HMG 盒转录因子，结合 Sry 打开/增强的位点；XX 个体多一份 SOX9 即使无 SRY 也发育为雄性。五条功能：①结合自身启动子维持自身转录；②直接和间接阻断 β-catenin 诱导卵巢；③结合许多睾丸形成基因调控序列；④结合 AMH 基因启动子，接通雄性表型通路；⑤启动 Fgf9，Fgf9 又维持 Sox9，形成正反馈。</li><li>Wnt4（常染色体潜在卵巢决定基因）：双潜能期即表达，XX 中维持、XY 中消失；Wnt4 缺失的 XX 小鼠卵巢不能正常形成并表达睾丸特异标志（AMH、睾酮合成酶）；Sry 可能通过抑制 Wnt4 而成睾丸。Wnt4→（Rspo1 增效）经典 Wnt 通路→β-catenin 积累→卵巢基因，同时干扰 Sox9；下游 Foxl2、Follistatin 组织颗粒细胞。</li><li>结论：Wnt4/β-catenin 环路定卵巢，Sox9/Fgf9 环路定睾丸，二者互相抑制；雄性通路启动更早，不启动则默认走雌性通路。</li><li>激素执行：支持细胞分泌 AMH 使 Müllerian 管退化；Leydig 细胞睾酮维持 Wolffian 管；尿生殖区睾酮转 DHT 形成阴茎、前列腺、阴囊；雌激素使 Müllerian 管发育为女性生殖道。</li></ol>
+<p><strong>2. 温度决定乌龟性别</strong></p>
+<ol><li>大多数蛇、蜥蜴由性染色体决定；多数龟和全部鳄类由受精后环境温度决定，只有很窄温区能同窝出雌雄。</li><li>红耳龟：&lt;28 ℃ 全雄，&gt;31 ℃ 全雌，其间雌雄兼有。</li><li>爬行类与鸟类性别决定是激素依赖型：雌激素为卵巢发育所必需，外源雌激素可在雄性化温度诱导卵巢；雌激素合成抑制剂可在雌性化温度产生雄性后代。</li><li>关键酶是芳香化酶 aromatase，把睾酮转为雌激素；池龟 25 ℃（雄）活性很低，30 ℃（雌）在关键期显著升高。</li><li>芳香化酶在性腺与脑中产生，但性腺中雌雄一致、脑中活性与温度和雌性相关→“性别似乎存在于脑中”。</li><li>红耳龟 26 ℃/32 ℃ 还与组蛋白去甲基化酶 KDM6B 相关；β-catenin 分布雌雄不同。</li></ol>
+<p><strong>3. 减数分裂前期 I 五分期</strong></p>
+<p>细线期（端粒附着核膜）→偶线期（联会开始、出现联会复合体）→粗线期（全长配对、交叉互换）→双线期（形成二价体、联会复合体解体）→终变期（再浓缩、排中期板）。第一次减数分裂中期分离酶 separase 与 APC/C 均失活，着丝粒处 cohesin 受 Sgo2 保护，只消化臂部 cohesin，故同源染色体分离而姐妹染色单体不分离。</p>
+<p><strong>4. 精子发生四阶段（直接背这四条）</strong></p>
+<ol><li><strong>二倍体精原细胞增殖</strong>：A1→A2→A3→A4→过渡型→B 型；支持细胞分泌 GDNF（受 FSH 调节）维持干细胞有丝分裂，BMPs/Wnts 诱导分化；细胞质桥保证同步性；B 型含高水平 Stra8，是最后进行有丝分裂的细胞。</li><li><strong>初级精母细胞生长期</strong>：体积增大，核内进行减数分裂前期的复杂变化。</li><li><strong>减数分裂形成单倍体精细胞</strong>：1 个初级精母细胞→2 个次级→4 个精细胞；精细胞仍有细胞质桥，核为单倍但功能上二倍。</li><li><strong>精子变态</strong>。</li></ol>
+<p>时间：小鼠 34.5 d（精原 8 + 减数 13 + 变态 13.5）；人 65 d（变态约 21 d）。青春期起始由精原细胞合成 BMP8b 触发。</p>
+<p>配套：<strong>支持细胞</strong>营养支持保护、产 ABP、建血睾屏障、把精子运向管腔、分泌 5% 精液；<strong>间质细胞 Leydig</strong> 产睾酮。<strong>轴系（<span class="star">★</span>）</strong>：下丘脑 GnRH→垂体前叶 FSH/LH；LH→Leydig→睾酮；FSH→支持细胞→ABP；ABP 结合睾酮促进精子发生；睾酮负反馈。</p>
+<p><strong>5. 卵子发生三阶段</strong></p>
+<ol><li><strong>增殖期</strong>：卵原细胞有丝分裂，次数由遗传决定，出生前完成。</li><li><strong>生长期</strong>：小生长期（核变化，形成生发泡 germinal vesicle）+ 大生长期即卵黄发生期 vitellogenesis。内源途径由粗面内质网核糖体合成→高尔基体加多糖成卵黄体；外源途径在肝等卵外组织合成经血运入卵巢。同时皮层颗粒由高尔基体产生并迁到质膜下，线粒体形成“线粒体云”。</li><li><strong>成熟期</strong>：孕酮等解除前期 I 阻滞，包括卵表成熟、卵质成熟（出现 MPF）、卵核成熟（GVBD）；卵核成熟不以完成减数分裂为前提。</li></ol>
+<p><strong>6. 两次阻滞与解除的分子机制（<span class="star">★</span>）</strong></p>
+<ul><li><strong>第一次：减数分裂 I 双线期</strong>。cAMP 高→PKA 激活→cyclin B 被分解、P34 无催化活性→无活性 MPF→不能进 M 期。</li><li><strong>解除</strong>：孕酮→激活 c-mos→磷酸化级联→P34 亚基磷酸化→MPF 活化→恢复减数分裂，排出第一极体，停于 MII 中期。</li><li><strong>第二次：MII 中期</strong>。CSF（含 c-mos 与 cdk2）抑制周期蛋白而停滞。</li><li><strong>解除</strong>：受精引起 Ca²⁺ 释放→激活两种钙调素→CSF 分解→完成减数第二次分裂、排出第二极体。</li><li>延伸：雌性减数分裂起始靠中肾分泌视黄酸 RA→诱导 Stra8；雄性支持细胞表达 Cyp26b1 降解 RA 阻止减数分裂，13.5 d 后 Cyp26b1 下降、Nanos2 表达抑制 Stra8，走雄性途径。</li></ul>
+<h3 id="ch5-3">易混/易错判断点</h3>
+<ol><li>“Y 染色体决定雄性”只在哺乳类成立：果蝇 Y 不参与性别决定（Y 上基因只管精子形成），由 X:A 比决定（≤0.5 雄、≥1.0 雌）；鸟类 ZZ 雄/ZW 雌；膜翅目未受精单倍体卵发育为雄。</li><li>初级 vs 次级性别决定不可混：初级看性腺是睾丸还是卵巢，次级看激素决定的外表型。</li><li>XXY 为男性、XO 为女性（卵巢能发育但不能维持卵泡）→ Y 启动睾丸，第二个 X 是卵巢发育完成所必需。</li><li>AIS 是受体突变，不是缺睾酮；XY 核型却女性表型。</li><li>温度并非直接决定性腺，而是经芳香化酶/雌激素、主要作用位点在脑。</li><li>极体不是“半个卵子”，是完全退化、不再起作用的细胞；第一极体还可再分裂。</li><li>海胆受精在 MII 之后（精子入卵时已有雌原核），哺乳类在 MII 中期。</li><li>卵膜三级：初级由卵母细胞质膜分泌（海胆/蛙卵黄膜、哺乳类透明带）；次级由滤泡细胞分泌（鱼、昆虫卵壳，常有受精孔）；三级由输卵管分泌（蛙胶膜、鸟蛋白/纤维膜/蛋壳）。</li><li>母龄↑→染色体黏连蛋白 cohesin 减少→不分离→三体率升高（35 岁 1/350，45 岁 1/25）。</li></ol>
+<h3 id="ch5-4">题型</h3>
+<p>名词解释 2–3 个；英文选择认 Sry/Sox9/Wnt4/TDF/AMH/Stra8/lampbrush chromosome/spermiogenesis/polar body/atresia/germinal vesicle；简答：Sry、Sox9、Wnt4 三套证据；温度决定乌龟机理；精子发生四阶段；卵子发生三阶段；卵子减数分裂特点；两次阻滞分子机制；精卵发育异同；支持细胞与间质细胞作用；雌雄嵌合体解释。论述 20 分最可能落在“配子发生异同”或“性腺发育分子调控”。</p>
+<hr>
+<h2 id="ch6">第7章 受精</h2>
+<h3 id="ch6-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>受精 fertilization</strong>：两性配子融合创造继承双亲基因组的新个体的过程。两个功能：把父母基因传给后代；启动卵细胞质反应使发育得以进行。</li><li><span class="star">★</span><strong>顶体反应 acrosome reaction</strong>：精子质膜与顶体外膜融合、以胞吐方式释放顶体内容物的过程。海胆中由卵胶膜成分启动、Ca²⁺ 内流介导，顶体突起伸出，蛋白酶在卵黄膜上开出通道。</li><li><span class="star">★</span><strong>精子获能 capacitation</strong>：哺乳动物精子在雌性生殖道内获得受精能力的过程，分两步——去除精子表面胆固醇与氨基多糖，再使质膜糖蛋白改变，为顶体反应作准备。获能精子用精液处理又可去获能。</li><li><strong>超激活 hyperactivation</strong>：获能精子表现出的运动方式改变、活力显著增强的状态。</li><li><span class="star">★</span><strong>皮层反应 cortical reaction</strong>：精子入卵后皮层颗粒与卵质膜融合并胞吐，内容物释放到质膜与卵黄膜之间形成受精膜，是慢速阻止多精的机制。</li><li><strong>受精膜 fertilization envelope</strong>：皮层颗粒释放的粘多糖形成渗透梯度吸水，使卵黄膜膨胀举起而成的膜，再由过氧化物酶交联酪氨酸残基而硬化。</li><li><strong>结合素 bindin</strong>：海胆顶体突起上的物种特异性识别蛋白，只能凝集同种去膜卵。</li><li><strong>Resact</strong>：从海胆 <em>Arbacia punctulata</em> 卵胶膜中分离的 14 氨基酸精子激活肽，与精子质膜受体结合后激活动力蛋白 ATPase 与线粒体产能，引起趋化。</li><li><strong>皮质颗粒 cortical granule</strong>：卵子发生中由高尔基体产生、成熟时迁至质膜下的膜包围小泡，含蛋白水解酶、多磺酸基粘多糖、透明素 hyalin。</li><li><span class="star">★</span><strong>孤雌生殖 parthenogenesis</strong>：完全无精子参与，仅借物理或化学刺激而产生全部雌性后裔（主要见于无脊椎动物）。</li><li><span class="star">★</span><strong>雌核发育 gynogenesis</strong>：卵需近缘两性种精子激活才能发育，但不发生雌雄原核融合，精子染色体被排斥，仅由雌核遗传物质主导发育。</li><li><strong>透明带 zona pellucida</strong>：哺乳类卵外糖蛋白外被，由 ZP1、ZP2、ZP3 聚合成果冻状网，ZP1 交联 ZP2/ZP3 长链。</li></ul>
+<h3 id="ch6-2">机制分步骤</h3>
+<p><strong>1. 海胆精卵识别（三层次）</strong></p>
+<p>①<strong>精子吸引（远距离趋化）</strong>：卵胶膜释放 Resact→精子质膜受体结合→激活动力蛋白 ATPase 与线粒体 ATP 生产→尾部摆动向高浓度处运动。 ②<strong>精子活化</strong>：胶膜中硫酸多糖物种特异性地诱导顶体反应。 ③<strong>精子附着</strong>：顶体突起上的 bindin 与卵黄膜/质膜上的 bindin 受体结合；受体需聚集成复合体、数百个才能把精子束缚住。</p>
+<p><strong>2. 海胆顶体反应五步</strong></p>
+<p>精子与卵胶膜接触→胶膜成分与顶体处特异受体结合→<strong>打开 Ca²⁺ 通道、Ca²⁺ 大量流入精子头部</strong>→精子质膜与顶体外膜融合、顶体内容物胞吐（蛋白酶释放）→Ca²⁺ 激活 RhoB，使球状肌动蛋白聚合成纤维、<strong>顶体突起伸出</strong>→蛋白酶消化胶膜与卵黄膜开出通道→bindin 暴露并与卵膜结合→精卵质膜融合。要点：启动者是卵胶膜而非卵黄膜；物种特异性来自胶膜多糖；Ca²⁺ 是融合的介导者。</p>
+<p><strong>3. 钙震荡激活皮层反应的实验证据</strong></p>
+<ol><li>卵内注入水母发光蛋白 aequorin 或 fura-2：受精后钙波自精子入卵点向对侧传播，约 30 秒走完全卵，属“钙诱导钙释放”。</li><li><strong>A23187 钙载体</strong>：未受精卵放在完全无钙、只含 A23187 的海水中即可引起皮层反应与受精膜举起→说明钙来自卵内储存。</li><li><strong>EDTA 螯合钙</strong>注入卵内：受精后不发生皮层颗粒反应、无膜电位变化、卵不重新分裂→钙信号同时是代谢与分裂激活所必需。</li><li>储存部位为<strong>内质网</strong>，海胆与蛙的内质网集中在皮层、围绕皮层颗粒。</li><li>通路：PLC 水解 PIP2→IP3 + DAG；IP3 使内质网释放 Ca²⁺，Ca²⁺ 再触发邻近内质网释放形成钙波；DAG 与 Ca²⁺ 激活 Na⁺/H⁺ 交换泵、碱化胞质。</li></ol>
+<p><strong>4. 皮层颗粒四类释放物</strong></p>
+<p>①<strong>丝氨酸蛋白酶</strong>：切断连接卵黄膜蛋白与质膜的连接蛋白，并使已结合的 bindin 受体-精子脱落；②<strong>粘多糖</strong>：形成渗透梯度吸水，卵黄膜举起成受精膜；③<strong>过氧化物酶</strong>：交联相邻蛋白的酪氨酸残基使受精膜变硬；④<strong>透明素</strong>：有 Ca²⁺ 时成强粘性胶状层，微绒毛顶端附着其上，使卵裂球不散开。</p>
+<p><strong>5. 快速 vs 慢速阻止多精</strong></p>
+<ul><li><strong>快速（膜电位）</strong>：精子结合后 1–3 秒内，膜电位由 −70 mV 变为约 +20 mV（允许 Na⁺ 进入、K⁺ 不出），精子不能与正电位膜融合。只维持约 1 分钟；蛙有，<strong>大多数哺乳动物可能不存在</strong>。</li><li><strong>慢速（皮层反应）</strong>：受精后约 1 分钟启动，皮层颗粒胞吐形成受精膜并把多余精子剥离；海胆靠受精膜，哺乳类靠 <strong>ZP2 被切割</strong>（用不可切割的突变 ZP2，卵不能清除精子而发生多精）。</li><li>一句话对比：快速靠膜电位（物理、瞬时、可逆），慢速靠胞吐建成结构屏障（持久）。</li></ul>
+<p><strong>6. 哺乳动物受精全程</strong></p>
+<ol><li><strong>获能</strong>（输卵管，受精在壶腹部）：去胆固醇→HCO₃⁻ 与 Ca²⁺ 内流→激活可溶性腺苷酸环化酶 SACY→cAMP 升高→PKA→酪氨酸激酶磷酸化精子蛋白→获能。</li><li><strong>初级结合</strong>：顶体完整的精子识别 <strong>ZP3</strong>（碳水化合物部分关键），受体之一是膜内酶半乳糖苷转移酶-I；交联激活 G 蛋白→开 Ca²⁺ 通道→顶体反应。</li><li><strong>顶体反应发生在透明带上</strong>：就地集中蛋白水解酶消化出通道。</li><li><strong>二次结合</strong>：由顶体内膜蛋白识别 <strong>ZP2</strong>（顶体完整者不能结合 ZP2）。</li><li><strong>膜融合</strong>：顶体反应后 <strong>Izumo</strong> 转位到精子质膜，与卵微绒毛上的 <strong>Juno</strong> 结合→融合；精子以头部赤道区、切向被拉入卵内。</li><li><strong>卵激活</strong>：Ca²⁺ 振荡与“锌火花”、皮层反应切割 ZP2/ZP3 使受体失活而阻止多精。</li><li><strong>原核形成</strong>：卵完成 MII 排出第二极体→染色体被膜包裹成染色体小泡→合并为雌原核；精子核膜泡状化，卵胞质谷胱甘肽还原鱼精蛋白二硫键使染色质去致密、组蛋白替换、核膜重建为雄原核；两原核靠拢、各自复制 DNA，等大时开始第一次有丝分裂。最新观点：真正二倍体核不在合子期、而在两细胞期才出现。</li></ol>
+<p><strong>7. 海胆遗传物质融合</strong></p>
+<p>精子核与中心粒脱离线粒体与鞭毛（二者在卵内解体，故子代几无线粒体来自精子）→雄原核旋转 180°，使近端中心粒位于雌雄原核之间→中心粒作微管组织中心形成星状体→微管牵引两原核靠拢并融合为二倍体合子核。</p>
+<p><strong>8. 鱼类特别之处</strong></p>
+<p>体外受精、产仔量大；卵在减数分裂中期等待受精；卵一入水皮层颗粒反应即发生、可立即受精；精子入水约 30 秒内被激活；多数硬骨鱼无顶体，卵有受精孔，经卵膜锥（受精锥）与精子接触。</p>
+<h3 id="ch6-3">易混/易错判断点</h3>
+<ol><li>“精子入卵即新生命诞生”——错。课件原文“雌性原核的融合才是真正的受精”，且哺乳类真正二倍体核到两细胞期才出现。</li><li>顶体反应的启动者：海胆是卵<strong>胶膜</strong>，哺乳类是 <strong>ZP3</strong>。</li><li>ZP3 管初级结合并诱导顶体反应，ZP2 管顶体反应后的二次结合，顺序不可颠倒。</li><li>快速阻止多精是膜电位<strong>升高（去极化至 +20 mV）</strong>、靠 Na⁺ 内流；只有约 1 分钟，蛙有、多数哺乳类无。</li><li>皮层颗粒来自<strong>高尔基体</strong>（不是内质网）；钙储存在<strong>内质网</strong>。</li><li>卵黄膜、透明带是<strong>初级</strong>卵膜；滤泡细胞分泌的是<strong>次级</strong>卵膜；输卵管分泌的是三级卵膜。</li><li>hyalin（透明素）≠ 透明带 zona pellucida。</li><li>受精膜硬化靠过氧化物酶交联<strong>酪氨酸</strong>；透明素成胶需 Ca²⁺。</li><li>精子入卵方位：海胆精核旋转 180° 使中心粒居中；哺乳类接触点在头部<strong>赤道区</strong>，且被切向拉入。</li><li>获能 ≠ 顶体反应：获能在生殖道内完成，顶体反应在透明带上发生。</li><li>孤雌生殖无精子参与；雌核发育有精子激活但不贡献基因组。</li><li>海胆受精发生于 MII 之后，哺乳类发生于 MII 中期。</li></ol>
+<h3 id="ch6-4">题型</h3>
+<p>名词解释：顶体反应、获能、皮层反应、受精膜、bindin、透明带、孤雌生殖、雌核发育、受精；英文选择认 capacitation / hyperactivation / acrosome reaction / cortical granule / fertilization envelope / zona pellucida / bindin / parthenogenesis / gynogenesis / polyspermy / pronucleus；简答与论述：海胆精卵识别机制；海胆受精五步；钙震荡激活皮层反应的实验证明；快速与慢速阻止多精比较；哺乳动物受精全程；“真正受精”的判断。</p>
+<hr>
+<h2 id="ch7">第8章 卵裂、囊胚、原肠运动与体轴形成</h2>
+<h3 id="ch7-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>卵裂 cleavage</strong>：受精卵经多次重复有丝分裂形成许多细胞的过程；子细胞称卵裂球 blastomere。</li><li><strong>囊胚 blastula / blastocyst</strong>：卵裂球包裹中空囊腔（囊胚腔 blastocoel）的胚胎。</li><li><span class="star">★</span><strong>原肠运动 gastrulation</strong>：囊胚细胞经迁移、重排、再组合形成二胚层或三胚层原肠胚的过程。</li><li><strong>体轴形成 axis formation</strong>：前后轴、背腹轴、左右轴的建立。</li><li><span class="star">★</span><strong>母源-胚胎转换 MZT</strong>：母源 mRNA 降解、合子基因组开始控制发育的转折；爪蟾第 13 次卵裂（囊胚中期转换），哺乳动物第 1 次卵裂，果蝇第 13 次（合子转录约第 11 次开始、14 次大增）。</li><li><strong>表面卵裂／盘状囊胚／外包／滋养层细胞</strong>：昆虫核先分裂形成活质体，迁至周缘成合胞体后细胞化，无囊胚腔；端黄卵盘状卵裂形成盘状囊胚（鱼有胚盘下腔、下胚层与上胚层，鸟有明区/暗区/边沿带）；外包指盘状囊胚表面细胞沿边缘向植物极延伸包围；滋养层为哺乳囊胚外层，只形成胚外结构。</li></ul>
+<h3 id="ch7-2">卵裂—囊胚对照（选择/简答主力）</h3>
+<div class="tw"><table><thead><tr><th>卵裂方式</th><th>代表</th><th>卵子</th><th>囊胚</th></tr></thead><tbody><tr><td>辐射型</td><td>海胆</td><td>均黄卵</td><td>腔囊胚</td></tr><tr><td>螺旋型</td><td>腹足类</td><td>—</td><td>实囊胚</td></tr><tr><td>两侧对称型</td><td>尾索动物</td><td>—</td><td>腔囊胚</td></tr><tr><td>转动型</td><td>哺乳类</td><td>少黄卵（次生均黄）</td><td>腔囊胚</td></tr><tr><td>移位辐射型</td><td>两栖类</td><td>中量黄卵</td><td>偏腔囊胚</td></tr><tr><td>不规则型</td><td>马蛔虫</td><td>—</td><td>—</td></tr><tr><td>两侧对称不全裂</td><td>头足类</td><td>端黄卵</td><td>—</td></tr><tr><td>盘状</td><td>鱼、鸟、爬行</td><td>端黄卵</td><td>盘状囊胚</td></tr><tr><td>表面</td><td>昆虫</td><td>中央黄卵</td><td>表面囊胚</td></tr></tbody></table></div>
+<p><strong>卵裂特点</strong>（作业原题）：①胞质物质空间位置基本不变，体积几乎不增，核质比升高；②只有 S 与 M 期，无 G1/G2，MZT 后才出现；③速度与排列由母源蛋白和 mRNA 控制（哺乳类例外）；④速度受温度影响但主要由遗传决定。卵裂沟位置由纺锤体在中期诱导，形成处先 Ca²⁺ 升高、皮层加厚，再由微管收缩圈提供动力。</p>
+<h3 id="ch7-3">原肠运动六种方式</h3>
+<p>内陷 invagination、内卷 involution、内移 ingression、分层 delamination、外包 epiboly、集中与延伸 convergence and extension；同一胚胎常多种方式时空联合、按固定模式进行。</p>
+<h3 id="ch7-4">其他必记</h3>
+<ul><li>腹足类：螺旋方向由母源 <strong>formin</strong> mRNA 决定（D 右旋），Nodal 在右侧 1c 表达并激活 Pitx1；极叶 polar lobe 决定 D 卵裂球（去 D 缺心、小肠，去 4D 无影响）；植物极内陷成原肠，动物极外包成胚孔。</li><li>线虫：雌雄同体、转动型卵裂，P 谱系决定前后轴与生殖细胞；受精卵无极性，精子中心粒诱导 PAR-2、PAR-1 在皮质聚集、PAR-6/PAR-3/PKC-3 解聚，第一次有丝分裂定前后轴，4 细胞期定背腹，12 细胞期定左右。</li></ul>
+<h3 id="ch7-5">易混点</h3>
+<p>盘状卵裂只在胚盘进行（植物极不分裂）；表面卵裂是核分裂而细胞不分裂；哺乳卵裂为全裂且转动型，但 MZT 在第 1 次卵裂——与爪蟾第 13 次不同。</p>
+<hr>
+<h2 id="ch8">第9章 果蝇体轴形成机制</h2>
+<h3 id="ch8-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>合胞体 syncytium</strong>：果蝇中央黄卵表面卵裂，核分裂而细胞不分裂形成的多核共同体。</li><li><span class="star">★</span><strong>极细胞 pole cells</strong>：第 9 次卵裂后约 5 个核到达后极表面，将分化为成体配子。</li><li><span class="star">★</span><strong>母源效应基因</strong>：在母体中活跃、产物（蛋白/mRNA）置于卵内指导早期发育的基因；其表型取决于母本基因型。</li><li><span class="star">★</span><strong>分节基因</strong>：按前后轴把胚胎划为重复体节的基因，突变致体节或身体部分缺失；含缝隙、配对法则、体节极化三类。</li><li><span class="star">★</span><strong>同源异型基因</strong>：决定每个体节形态特征的“选择者”基因，编码含同源异型框的转录因子。</li></ul>
+<h3 id="ch8-2">三层次网络（论述骨架）</h3>
+<ol><li><strong>母源效应基因</strong>：建立前后、背腹轴，诱导合子基因表达，划定总体格局。</li><li><strong>分节基因</strong>：缝隙基因（受母源调控，表达区约 3 个体节宽，如 hunchback、Krüppel）→ 激活配对法则基因（每隔一节交替，eve、ftz 成 7 条条纹）→ 体节极化基因（进入细胞期，en 与 wg，经 Hh-Wg 互作稳定体节边界并定细胞命运）。</li><li><strong>同源异型基因</strong>：决定每一体节发育成何种结构。</li></ol>
+<h3 id="ch8-3">前后轴三套系统（简答/论述）</h3>
+<ul><li><strong>前部组织中心 bicoid</strong>：mRNA 经 3′-UTR 与 exuperantia、swallow 蛋白互作锚定在微管上，定位于卵前端；受精后数分钟翻译，蛋白由前向后扩散至卵长一半，作为转录因子激活 hunchback（启动头胸部基因）并抑制腹部特异基因。</li><li><strong>后部组织中心 nanos</strong>：mRNA 由滋养细胞合成运至后端，经 3′-UTR 及 Oskar、Vasa、Staufen、Tudor 结合到后端骨架；未受精时被 Smaug 占据而沉默，受精后 Oskar 诱导表达形成后高前低梯度；Nanos 经 Pumilio 使 hunchback mRNA 脱腺苷酸化，抑制其翻译 → 腹部结构形成。</li><li><strong>端部系统 torso</strong>：torso mRNA 受精后翻译为跨膜 RTK，分布全质膜；配体 Torso-like 仅由两端滤泡细胞分泌并结合卵黄膜，限定在两极活化；下游 tailless、huckebein 启动顶节与尾节（单独作用成尾节，有 Bicoid 参与成顶节）；torso 突变则顶节与尾节皆无。</li><li><strong>caudal</strong>：Bicoid 结合 caudal mRNA 3′-UTR 阻止其在前部翻译，故 Caudal 只在后部存在，诱导内陷。</li></ul>
+<p><strong>“Bicoid 梯度如何决定前后轴”答题五步</strong>：定位（3′UTR＋Exu/Swa 锚定前端）→ 翻译扩散成梯度 → 浓度阈值激活 hunchback 等合子基因 → 同时抑制 caudal 翻译、与 Nanos 对立调控 hb → 头胸在前、腹在后，改变梯度即改变命运（后端注射 bicoid mRNA → 双头；卵室居中 → 两端头）。</p>
+<h3 id="ch8-4">突变体表型分析（对症表）</h3>
+<div class="tw"><table><thead><tr><th>表型</th><th>结论</th></tr></thead><tbody><tr><td>无头无胸、顶节被反向尾节取代</td><td>bicoid 缺失</td></tr><tr><td>无腹部结构</td><td>nanos 或其他后部母源基因缺失</td></tr><tr><td>顶节、尾节均缺</td><td>torso 缺失</td></tr><tr><td>两尾节、无头</td><td>前后组织中心均失活</td></tr><tr><td>双头</td><td>bicoid mRNA 异位（后端注射或卵室居中）</td></tr><tr><td>连续几个体节成块缺失</td><td>缝隙基因突变</td></tr><tr><td>每隔一节缺失、仅剩 7 节</td><td>配对法则基因（如 ftz）</td></tr><tr><td>每节内部前后极性重复、边界消失</td><td>体节极化基因（en、wg）</td></tr><tr><td>T3 转为 T2、长出两对翅</td><td>Ubx 缺失</td></tr><tr><td>头部长腿／腿部长触角</td><td>Antp 显性异位表达／隐性不表达</td></tr></tbody></table></div>
+<p><strong>同源异型基因四特性</strong>：①含高度保守同源异型框（60–70 aa，α螺旋-β折叠-α螺旋结构域，课件记 HLH），能识别靶基因启动子应答元件；②编码转录因子，激活下游基因并可调节自身转录；③不参与基本躯干构建，而是“选择”一个分化程序；④染色体排列顺序与表达时空顺序近似线性对应，后表达者可抑制前者；脊椎动物有多个并行组（哺乳 4 组、鱼 7 组）。</p>
+<h3 id="ch8-5">背腹与易混点</h3>
+<ul><li>背腹轴由 <strong>dorsal</strong> 梯度决定（核内 Dorsal 比例），最腹侧 16 个核内 Dorsal 最高者内陷成中胚层；激活 twist、snail、rhomboid，抑制 zen、dpp；上游 gurken-Torpedo 决定背侧滤泡（Gurken 在卵母细胞、Torpedo 在滤泡细胞）。</li><li>易错：①同源异型基因是<strong>转录因子、在转录水平</strong>起作用，<strong>不抑制翻译</strong>；抑制翻译的是 Bicoid 阻 caudal mRNA、Nanos-Pumilio 使 hb mRNA 脱腺苷酸化。②果蝇 14 个体节对应 14 个副体节，副体节＝前一节后半＋后一节前半。③囊胚中期转换在第 13 次卵裂，不是第 14 次。④极细胞分化为配子，不是中胚层。</li></ul>
+<h3 id="ch8-6">题型</h3>
+<p>名词解释（合胞体、极细胞、母源效应基因、分节基因、同源异型基因——作业原题）；简答“三层次网络”“前后轴母源蛋白梯度”“bicoid 功能”“同源异型基因特性”；论述“1995 诺奖：从 20 000 个基因筛出约 5 000 个影响早期发育者、确认 140 个最早控制基因，划为母源效应／分节／同源异型三类，把梯度假说与遗传学结合”。</p>
+<hr>
+<h2 id="ch9">第10、11章 早期胚胎发育与体轴形成（考频约 15%）</h2>
+<h3 id="ch9-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>细胞命运决定图 fate map</strong>：标记囊胚期具有不同发育命运的卵裂球沿动植物极逐层分布的图谱。海胆在 60 细胞囊胚期细胞命运已经特化。</li><li><span class="star">★</span><strong>灰色新月区 grey crescent</strong>：两栖类卵受精后，皮层细胞质相对内部卵黄细胞质发生转动（皮质转动），往精子入卵点方向转动约 30°，于精子入卵点对侧形成含色素颗粒、呈灰色的新月状区域。该区将发育为背侧，是胚孔背唇发生处。</li><li><span class="star">★</span><strong>胚胎诱导 embryonic induction</strong>：胚胎发育中一部分细胞对邻近细胞的形态发生产生影响并决定其分化方向的作用。实质是细胞分化与形态发生所需的细胞间通信，属依赖性分化；反应组织必须具备感应能力。</li><li><span class="star">★</span><strong>初级胚胎诱导 primary embryonic induction</strong>：胚孔背唇诱导外胚层形成神经板并组织整个胚胎、奠定胚体中轴结构的现象。此后的器官形成诱导称次级、三级诱导。</li><li><span class="star">★</span><strong>胚胎组织者 Spemann's organizer</strong>：能够诱导外胚层形成神经组织、并能与其他组织一起调整为中轴器官的胚孔背唇部分。</li><li><span class="star">★</span><strong>Nieuwkoop 中心</strong>：卵裂后灰色新月区植物极卵裂球所含激活的形态发生因子（背部决定因子）区域，对 Spemann 组织者有特殊诱导能力，将发育为胚胎背部；β-catenin 在此入核。</li><li><strong>中胚层形成的诱导</strong>：植物极细胞分泌 FGF、TGF-β（Vg1、VegT、activin）、Wnt 等因子，诱导赤道环带细胞特化为中胚层。</li><li><strong>胚孔背唇 dorsal lip of the blastopore</strong>：边缘带细胞因内陷成瓶状细胞，在胚胎表面构成的狭缝式唇状结构；其出现标志原肠形成开始。</li><li><strong>囊胚中期转换 MBT</strong>：第 12 次卵裂时合子基因组活化、卵裂球获得主动运动能力、分裂变慢且不同步；启动事件之一是晚期囊胚某些基因启动子去甲基化。</li><li><strong>卵黄栓 yolk plug</strong>：原肠晚期环形胚孔中央仍暴露于植物极表面的大内胚层细胞团，最终被包入胚胎内部。</li><li><strong>上胚层/下胚层（斑马鱼）</strong>：胚环表面细胞层称上胚层，内细胞层称下胚层。上胚层的预定神经细胞集中延伸成神经柱→神经管，其余成表皮外胚层。</li><li><strong>胚盾 embryonic shield</strong>：斑马鱼上、下胚层在预定背侧相互穿插形成的加厚细胞区，功能相当于两栖类胚孔背唇，即斑马鱼的组织者。</li></ul>
+<h3 id="ch9-2">机制与实验分步</h3>
+<p><strong>1. 背唇移植实验（5 分简答标准答案）</strong></p>
+<p>①设计：取深色蝾螈原肠胚的胚孔背唇，移植到浅色宿主胚胎的腹侧。 ②结果：宿主原神经板相对的腹侧面出现第二神经板，并继续发育为次级胚胎。 ③切片分析：次级神经板主要由宿主细胞组成；脊索和体节一部分来自移植细胞、一部分来自宿主细胞。 ④结论：背唇不仅能诱导神经板，还能组织整个胚胎，使宿主细胞参与次级胚胎形成，故称组织中心/组织者；这是“诱导”而非“种植”。</p>
+<p><strong>2. 组织者的功能（背四条）</strong></p>
+<p>①启动原肠作用；②发育为背部中胚层（索前板、脊索中胚层）；③诱导覆盖其上的外胚层成神经板，进而形成神经管与中枢神经系统；④诱导周围中胚层细胞背部化，分化为轴旁中胚层。不同时期背唇性质不同：早期为头部组织者，晚期为躯干/躯尾组织者。</p>
+<p><strong>3. 背腹极性</strong></p>
+<p>皮质转动 30°→母源 Wnt11 mRNA 随皮层迁移至精子入卵点对侧并在背侧表达分泌→激活经典 Wnt 途径→Dsh、GBP 借微管与驱动蛋白在背侧聚集，结合并抑制 GSK-3→β-catenin 在背侧不被降解而入核，与 Tcf3 结合激活轴形成基因；腹侧 β-catenin 被 GSK-3 磷酸化降解。证据：UV 照射阻断皮质转动→无背部结构；注射 noggin mRNA 可恢复背轴；注射活化 GSK-3 阻断轴形成；二细胞期注射 GSK-3 失活突变体→第二体轴。</p>
+<p><strong>4. 中胚层诱导与区域化</strong></p>
+<p>Vg1、VegT→激活 Nodal→Xnr1/2/4 在植物极内胚层沿背腹极性梯度表达：低浓度→腹侧中胚层，中等→侧中胚层，高浓度→组织者；中部细胞响应表达 brachyury。美西螈中期囊胚Ⅰ（动物极帽）、Ⅱ（环形带）、Ⅲ（植物极）区实验：Ⅰ+Ⅱ 只成非典型表皮，单独 Ⅲ 无中胚层，Ⅰ+Ⅲ 或 Ⅱ+Ⅲ 均产生中胚层→植物极诱导上方细胞成中胚层。32 细胞期重组实验证明背侧植物极卵裂球（Nieuwkoop 中心）诱导背中胚层能力最强。</p>
+<p><strong>5. 头尾极性（四步）</strong></p>
+<p>①32–64 细胞期 Nieuwkoop 中心分泌 FGF、TGF-β，与 β-catenin 协同激活上方细胞转录因子→形成 Spemann 组织者；②组织者转录因子激活，最重要的是 Goosecoid（UV 抑制其表达；注射 Goosecoid mRNA 到 4 细胞期两个腹侧卵裂球→形成第二背中胚层与头部内胚层）；③Goosecoid 激活分泌蛋白：BMP 抑制因子（Noggin、Chordin、Follistatin、Xnr3）与 Wnt 抑制因子（Cerberus、Frzb、Dickkopf），以组织者为中心扩散成浓度梯度；④引导预定中胚层向胚孔运动、背唇内卷，形成前浓后稀、背浓腹稀的梯度→前后与背腹分化。最前端的咽内胚层、索前板分泌 Cerberus/Frzb/Dickkopf 诱导头部最前端结构。</p>
+<p><strong>6. Wnt 在体轴形成中的作用（简答模板）</strong></p>
+<p>背腹轴：Wnt11→β-catenin 入核（背侧稳定）决定背部；前后轴：组织者分泌 Wnt 拮抗剂（Cerberus、Frzb、Dickkopf）使头部 Wnt 最低，形成前低后高 Wnt 梯度→前后极性；斑马鱼中母源 β-catenin 入核启动 boz，抑制腹部基因。结论：Wnt 梯度决定前后极性、BMP 梯度决定背腹极性，Xnr1–Pitx2 调节左右轴。</p>
+<p><strong>7. 斑马鱼</strong>：盘状卵裂，胚盘；YSL、EVL、deep cell 三层；原肠运动为外包、内卷、集中与延伸；胚盾移植→受体产生两个胚轴。前沿：huluwa 通过结合 Axin 促其降解而稳定 β-catenin，不依赖 Wnt。</p>
+<h3 id="ch9-3">易混/易错判断点</h3>
+<ul><li>次级神经板主要来自宿主细胞，并非移植细胞；移植的是“诱导能力”，并非“种子”。</li><li>精子入卵点发育为腹侧，灰色新月区为背侧；皮质转动方向是<strong>朝向</strong>精子入卵点。</li><li>β-catenin 在背侧稳定、腹侧降解；GSK-3 是促降解者，并非稳定者。</li><li>BMP4 促表皮与腹中胚层分化并抑制神经分化；Noggin/Chordin 抑制 BMP→神经化、背部化。</li><li>海胆小卵裂球诱导的是<strong>预定外胚层</strong>，并非内胚层。</li><li>斑马鱼“上胚层”指胚环外层；鸟类上胚层则形成全部三个胚层——同名不同义。</li><li>MBT 发生在第 12 次卵裂（并非受精即刻）。</li></ul>
+<h3 id="ch9-4">题型</h3>
+<p>名词解释：灰色新月、胚胎诱导、初级胚胎诱导、组织者、Nieuwkoop 中心、胚孔背唇。简答：背唇移植实验设计与结论；组织者在初级诱导中的作用；背腹与头尾极性产生机制；Wnt 通路在体轴形成中的作用及关键基因。选择/判断：β-catenin 与 GSK-3、BMP/Noggin、Xnr 梯度、胚盾相当于胚孔背唇。</p>
+<hr>
+<h2 id="ch10">第12章 鸟类与哺乳类早期发育、胚外结构</h2>
+<h3 id="ch10-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>羊膜卵 amniote egg</strong>：胚胎发育过程中体外包有羊膜的卵，是爬行类、鸟类、哺乳类的主要特征，为脊椎动物进化史上的飞跃。保证陆地繁殖不依赖水；卵壳防水分蒸发、防机械损伤、减少细菌侵入，并能透气完成气体代谢。</li><li><span class="star">★</span><strong>羊膜 amnion</strong>：由胚盘区外围环绕胚体一周的羊膜褶发展，逐渐增高并在胚体背上方聚拢合并成羊膜囊。内表面为胚外外胚层、外面附胚外中胚层；囊壁平滑肌纤维可收缩使羊水震动，防止胚胎各部粘连致畸。</li><li><span class="star">★</span><strong>卵黄囊 yolk sac</strong>：内层来自内胚层、外层来自脏壁中胚层；有突起与褶壁陷入卵黄以扩大接触面，通过分泌物分解消化卵黄供胚胎吸收。</li><li><span class="star">★</span><strong>尿囊 allantois</strong>：后肠向腹面突出的盲囊，内层内胚层、外层脏壁中胚层；与绒毛膜结合为尿囊绒毛膜，微血管密布，是胚胎期呼吸器官，并集存尿酸、尿素等代谢物。</li><li><span class="star">★</span><strong>绒毛膜 chorion（浆膜）</strong>：鸟类来源于羊膜褶外壁，外层胚外外胚层、内层胚外体壁中胚层；是胚胎最外层，包围羊膜囊、卵黄囊与尿囊；与尿囊接触后其血管与胚胎心脏血流连通，是主要气体交换场所。</li><li><span class="star">★</span><strong>胎盘 placenta</strong>：后兽类与真兽类妊娠期间由胚胎胚膜与母体子宫内膜联合长成的母子间物质交换过渡性器官，还产生维持妊娠的激素，是重要内分泌器官。</li><li><span class="star">★</span><strong>胎盘屏障</strong>：胎盘上胎儿与母体两套相对独立的循环系统，绒毛膜可视为半透膜，母血在绒毛间流动、胎血在绒毛内流动并进行选择性物质交换。</li><li><span class="star">★</span><strong>胚盘 blastoderm</strong>：鸟类端黄卵盘状不完全卵裂，卵裂只在胚盘进行；分中央明区（发育为胚胎本体）、周围暗区（发育为胚外结构）及两者之间多层细胞的边沿带。</li><li><span class="star">★</span><strong>原条 primitive streak</strong>：鸟类、爬行类、哺乳类原肠发生的主要结构特征；原条细胞起源于上胚层后端边沿带的细胞隆起，经细胞互相穿插、集中与延伸向头端生长，最终占明区 60–75%。</li><li><span class="star">★</span><strong>原结 primitive knot / Hensen's node</strong>：原条前端加厚的细胞区，中央下陷形成原窝；功能相当于两栖类胚孔背唇和鱼类胚盾。</li><li><span class="star">★</span><strong>生殖新月 germinal crescent</strong>：鸟类下胚层细胞被限制分布在明区前端区域，不形成任何胚胎结构，但含生殖细胞前体，最终经血管迁移到性腺。</li><li><span class="star">★</span><strong>内细胞团 ICM</strong>：哺乳动物囊胚期最早出现，又称胚细胞，将发育为胎儿。</li><li><span class="star">★</span><strong>滋养层 trophoblast</strong>：沿透明带内壁扩展排列的细胞，将发育为胎膜与胎盘等胚外组织。</li><li><strong>致密化 compaction</strong>：哺乳类卵裂的关键特征，E-cadherin 等黏附蛋白表达，卵裂球间逐渐形成紧密连接。</li><li><strong>着床 implantation</strong>：胚泡与母体子宫壁共同形成胎盘而固着于子宫、并从母体获得营养排出代谢废物的过程；着床前须先“孵化出壳”。</li></ul>
+<h3 id="ch10-2">机制与实验分步</h3>
+<p><strong>1. 原条发生及其意义（5 分简答标准答案）</strong></p>
+<p>①时间：产卵后 12–14 h，原条细胞在下胚层与上胚层之间形成第三胚层；15–17 h 成为外胚层的明确区域。 ②过程：原条中线处下陷成原沟（类似胚孔，是上胚层细胞迁入囊胚腔的入口）；细胞经上皮→间充质转化、下方基膜破裂；随次级下胚层由后端向前端迁移，原条向未来头部生长，长度增加而宽度缩小；前端为原结与原窝。 ③命运：最先经亨氏结进入的细胞前移形成头部间质与索前中胚层，并把上胚层前端中线细胞向前推成头突，随后细胞形成脊索中胚层；原条中部两侧细胞一部分沿中线插入替代下胚层→全部内胚层器官及大部分胚外膜，一部分成轴旁中胚层；后部→侧板与胚外中胚层；留在外面的上胚层→神经板与表皮。 ④意义：原条决定胚胎体轴（自后端向前端生长，细胞从背侧进入后向腹侧运动，并划分左右）；它是三胚层细胞的来源；亨氏结退缩至后端形成肛门后，全部中胚层进入胚胎内部，上胚层全部由外胚层细胞组成。 ⑤与爪蟾比较：鸟类中胚层以单个细胞为单位内卷，爪蟾则以成片细胞迁移。</p>
+<p><strong>2. 纤毛与左右轴</strong></p>
+<p>小鼠 node 表面分布具单根运动纤毛的细胞（纤毛长 5–10 μm）；纤毛集体向左摆动并顺时针旋转，产生向左液流 Nodal flow，使 Nodal、Cerberus、Shh、Pitx2、Lefty2 等旁分泌因子左右不对称分布→左右轴特化。液流停滞或变慢→内脏器官随机分布；紫杉醇抑制微管解聚→纤毛摆动无序。左右轴由左侧特异表达的旁分泌因子 Nodal 与转录因子 Pitx2 决定。</p>
+<p><strong>3. 哺乳动物前后轴</strong></p>
+<p>两个信号中心：Node（负责神经诱导与前后轴模式建成）与 AVE（对原条定位至关重要）。胚外外胚层分泌 BMP4 作用于邻近上胚层→诱导 Wnt3a 与 Nodal→中胚层；AVE 分泌 Lefty-1、Dickkopf、Cerberus，拮抗前部 Wnt3a/Nodal；Node 分泌 Chordin，头突与脊索产生 Noggin 诱导神经外胚层。前部 Nodal、BMP、Wnt、FGF、RA 均受抑制，后部积累，形成浓度梯度；Hox 假说（4 个拷贝、基因排列顺序与表达模式一致；敲除 Hox10→腰椎变胸椎，敲除 Hox11→骶椎变腰椎）。</p>
+<p><strong>4. 胚外结构功能</strong>：羊膜（水环境、防粘连、羊水诊断）、卵黄囊（营养吸收）、尿囊（呼吸与储废）、绒毛膜（最外层、气体交换）、胎盘（物质交换＋内分泌）。</p>
+<h3 id="ch10-3">易混/易错判断点</h3>
+<ul><li>羊膜内表面与绒毛膜外层同为胚外外胚层；但卵黄囊、尿囊内层是<strong>内胚层</strong>，外层是<strong>脏壁</strong>中胚层；绒毛膜内层是<strong>体壁</strong>中胚层（脏壁/体壁互换即错）。</li><li>鸟类下胚层不形成胚胎本体，只形成部分胚外膜并含生殖细胞前体；内胚层细胞来自上胚层经原条内卷。</li><li>原条≠原结；原沟≠原窝；决定体轴的是原条，相当于胚孔背唇的是原结。</li><li>鸡胚前后轴特化依赖重力（子宫内旋转使较轻卵黄集中到胚盘单侧形成 PMZ），并非依赖精子入卵点。</li><li>纤毛决定左右轴，不决定前后轴。</li><li>输尿管属中胚层衍生（输尿管芽/后肾管）；尿囊只是集存其排泄物，不能由此推出输尿管来自内胚层。</li><li>同卵双生分离越早→绒毛膜越独立：5 天内两套绒毛膜；5–9 天一个绒毛膜两个羊膜；12 天后同一绒毛膜羊膜内。</li></ul>
+<h3 id="ch10-4">题型</h3>
+<p>名词解释（羊膜卵、羊膜、尿囊、绒毛膜、胎盘屏障、原条、原结、生殖新月、内细胞团、滋养层、着床）；简答（胚外结构及功能；原条发生及意义；纤毛作用及机制；哺乳类前后轴信号通路与浓度梯度）。</p>
+<hr>
+<h2 id="ch11">第18章 外胚层器官发生</h2>
+<h3 id="ch11-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>神经管 neural tube</strong>：神经板细胞沿其长轴边缘折叠并在中线接合形成的管状结构，是神经胚形成的典型特征；前端膨大为脑，后部为脊髓。</li><li><strong>神经胚 neurula</strong>：正在进行神经胚形成的胚胎。</li><li><span class="star">★</span><strong>初级神经胚形成 primary neurulation</strong>：神经板周围细胞引导神经板细胞增殖、内陷，并与表面外胚层分离，形成中空管道；产生神经管前部。</li><li><span class="star">★</span><strong>次级神经胚形成 secondary neurulation</strong>：神经管起源于间充质细胞聚集成的实心髓索，其后中央出现空腔并彼此融合成空心管；产生神经管后部（尾芽区），表面外胚层与神经外胚层基本不关联、独立发育。</li><li><span class="star">★</span><strong>EMT</strong>：上皮细胞失去黏附连接（E-cadherin 下调）并获得迁移能力的过程；神经嵴细胞分层即经 EMT。</li><li><span class="star">★</span><strong>神经嵴 neural crest</strong>：神经管背侧与表面外胚层交界处经 EMT 脱离、沿前后轴迁移并分化出多种细胞类型的过渡性结构，被称为“第四胚层”；成体及晚期胚胎中不存在。</li><li><span class="star">★</span><strong>外胚层基板 ectodermal placode</strong>：外胚层表面局部增厚区；分颅感觉基板（嗅、听、晶状体）与非感觉性皮肤结构基板（毛发、牙齿、羽毛、乳腺、汗腺）。</li><li><strong>泛基板场 PPF</strong>：受诱导后离散成各个基板的共同前体区域。</li><li><strong>菱脑节 rhombomere</strong>：周期性膨大将菱脑分成区室，每节表达特定转录因子组合，产生不同命运的神经元。</li><li><strong>铰合点 MHP/DLHP</strong>：内侧铰合点与背外侧铰合点，是神经板弯曲与神经沟形成的关键调节点。</li></ul>
+<h3 id="ch11-2">机制与实验分步</h3>
+<p><strong>1. 神经外胚层的诱导</strong>：组织者诱导外胚层“背部化”形成神经管；外胚层的默认状态是神经组织，BMP 使外胚层变为表皮或神经嵴，组织者分泌 BMP 阻断分子（Noggin、Chordin、Follistatin）保护神经化。前后轴：前低后高 Wnt 梯度（头部 Wnt 最低），FGF、RA 为后部化因子。</p>
+<p><strong>2. 初级神经胚形成四阶段（时空重叠）</strong></p>
+<p>①神经板延伸与折叠（细胞分裂偏向前后方向；预定表皮组织亦必需）；②神经板弯曲（MHP 细胞锚定于下方脊索形成转折点→背中线神经沟）；③神经褶汇聚（DLHP 受表面外胚层诱导并锚定其上）；④神经管闭合（一对神经褶在背中线黏附，神经与表皮细胞融合，褶顶细胞分层成神经嵴）。 铰合点调节：细胞呈楔形、顶端收缩（肌动球蛋白局部收缩）、细胞核基底部滞留致基部增厚、神经褶细胞聚集；BMP 抑制 MHP 与 DLHP 形成，Noggin 抑制 BMP 而诱导 DLHP，Shh 在脊索表达诱导底板与 MHP 并阻止铰合点异位形成；Noggin 缺失→神经管闭合严重缺陷。</p>
+<p><strong>3. 闭合与缺陷</strong>：闭合不同步，小鼠 3 个、人 5 个起始位点；人神经孔第 27 天不闭合→脊柱裂；前神经孔不闭合→无脑畸形；全轴不闭合→颅脊柱裂；约 1/1000 新生儿。300 多个基因（Pax3、Shh、Grainyhead、Tfap2、Openbrain）＋环境因素（药物、叶酸盐/胆固醇、糖尿病、肥胖、毒素）；建议生育期妇女每日补 0.4 mg 叶酸。</p>
+<p><strong>4. 神经嵴：特化—迁移—命运（5 分简答标准答案）</strong></p>
+<p>特化：早期原肠胚期，预定表皮与预定神经板交界处已发生诱导，第一步是神经板边缘特化，交界细胞成为神经嵴与基板；BMP 与 Wnt 特化神经上皮三个区域（表面外胚层 E-cadherin、神经管 N-cadherin、迁移前神经嵴 Cadherin 6B）。脊索与体节产生的 Noggin 抑制 BMP；Noggin 表达降低时 BMP 与 Wnt 共同激活 EMT（RhoA 与肌动球蛋白收缩纤维→顶端收缩→分层）。 迁移规律：①分层 delamination；②接触抑制性运动：同类细胞接触→细胞骨架解聚、停止沿接触面突出、非经典 Wnt/PCP 途径激活 RhoA；③集体迁移：需低水平 N-cadherin 黏附、补体 C3a 吸引信号与 Rho 差异激活；④路线受细胞外基质、趋化因子与物理障碍引导（类比轴突寻径）。 区域特化与命运（四区）： ①颅/头神经嵴→颅面间充质：软骨、骨（额鼻突、面骨、颌骨）、颅神经元与胶质、色素细胞、面部结缔组织；进入咽弓和牙囊→胸腺细胞、成牙本质细胞、中耳骨。 ②心脏神经嵴（颅神经嵴尾端）→主动脉弓动脉内皮、主动脉与肺动脉之间的隔膜、甲状腺/甲状旁腺/胸腺等颈部结构；缺陷→先天性心脏缺陷常伴上述腺体缺陷。 ③躯干神经嵴→两条路线：腹侧途径（沿生骨节前部向腹侧）→感觉与自主神经元、肾上腺髓质、施万细胞与其他胶质；背外侧途径（表皮与真皮之间、经基板小孔入毛囊）→成黑素细胞（除视网膜色素上皮外所有色素细胞均来自神经嵴）。 ④迷走与骶神经嵴→肠神经节，控制肠蠕动（迁移路程最长）。 “五彩斑斓”小鼠追踪证明躯干神经嵴细胞是局限性多能干细胞。</p>
+<p><strong>5. 基板与眼</strong>：颅感觉基板与神经嵴共同产生听觉、平衡、嗅觉、味觉神经元；晶状体基板是唯一不形成神经元的颅感觉基板。听基板：内胚层 Fgf8→头部轴旁中胚层 Fgf19→神经板 Wnt8c＋Fgf3→Pax2。眼：视网膜来自前脑视泡（神经外胚层），晶状体与角膜上皮来自表面外胚层晶状体基板，角膜内皮与基质来自神经嵴；晶状体基板与视泡相互诱导（视泡→晶状体泡→视杯）；Pax6 对晶状体与视网膜感光细胞特化重要（杂合子小眼、纯合子无眼）；索前板 Shh 抑制 Pax6 在神经管中央表达→分隔两个眼场，Shh 被 jervine 抑制→独眼。表皮：BMP 诱导表皮形成并阻断神经信号，基底层干细胞经 Notch 促终末分化。</p>
+<h3 id="ch11-3">易混/易错判断点</h3>
+<ul><li>初级神经胚形成产生神经管<strong>前部</strong>，次级产生<strong>后部</strong>（说反即错）。</li><li>次级是“实心髓索→出现空腔→融合成管”，且表面外胚层与神经外胚层独立发育；初级则始终紧密连接。</li><li>神经嵴细胞经 EMT 从神经管<strong>背侧</strong>迁出，并非从腔面。</li><li>视网膜与视网膜色素上皮来自神经外胚层，不来自神经嵴；但角膜内皮/基质、面部软骨骨来自神经嵴。</li><li>晶状体基板不形成神经元（判断常设陷阱）。</li><li>叶酸可预防大部分人类神经管缺陷，但<strong>叶酸缺乏导致缺陷的直接机制尚未阐明</strong>——“机制已明确”为错。</li><li>神经管闭合不同时、多起点（小鼠 3、人 5）；“人神经管由一个位点向两端闭合”为错。</li><li>神经嵴是过渡性结构，成体不存在。</li></ul>
+<h3 id="ch11-4">题型</h3>
+<p>名词解释（神经嵴、神经管、神经胚、初级神经胚形成、EMT、外胚层基板）；简答（神经管/神经嵴/表皮如何特化及各衍生物；初级与次级神经胚形成差异；神经嵴四个区域特化及命运；神经嵴迁移规律）。论述可能方向：以神经嵴为例说明“诱导—EMT—迁移—命运决定”的器官发生逻辑。</p>
+<hr>
+<h2 id="ch12">第19章 中胚层的特化与器官发生</h2>
+<h3 id="ch12-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>轴旁中胚层 paraxial mesoderm</strong>：位于脊索与神经管两侧的背部体节中胚层，形成体节，产生椎骨、肋骨、骨骼肌和背部真皮。</li><li><span class="star">★</span><strong>居间中胚层 intermediate mesoderm</strong>：位于轴旁中胚层外侧，形成泌尿生殖系统（肾、生殖腺及导管），特化需 Pax2、Pax8、Lim1。（老师强调“三部分要记住”）</li><li><span class="star">★</span><strong>侧板中胚层 lateral plate mesoderm</strong>：离脊索最远，分体壁中胚层（与外表皮成胚体壁）和脏壁中胚层（与内胚层成胚脏壁），形成心脏、血管、血细胞、体腔内壁及四肢骨骼。</li><li><span class="star">★</span><strong>体节 somite</strong>：前体节中胚层分节形成的上皮性团块，分生骨节、生皮肌节（生肌节+生皮节）与生腱节，是形体模式建成的基本单位。</li><li><span class="star">★</span><strong>PSM 前体节中胚层</strong>：轴旁中胚层尾端尚未分节的均一间充质细胞集落（体节板），表达 Brachyury(T)、Tbx6、Mesogenin。</li><li><span class="star">★</span><strong>NMP 神经中胚层祖细胞</strong>：尾侧双潜能干细胞群，可同时产生神经管与轴旁中胚层；FGF8、Wnt3a 维持其祖细胞状态，前部视黄酸 RA 梯度促其分化。</li><li><span class="star">★</span><strong>膜内骨化</strong>：间充质直接转变为骨，主要见于颅骨、面骨（神经嵴与头部间质）。</li><li><span class="star">★</span><strong>软骨内骨化</strong>：间充质先分化成软骨、再被骨替代，是脊椎、肋骨与四肢骨的发生方式。</li><li><strong>体腔 coelom</strong>：体壁中胚层与脏壁中胚层之间的腔隙，哺乳类折叠为胸膜腔、围心腔、腹膜腔。</li><li><strong>生心中胚层 cardiogenic mesoderm</strong>：脏壁中胚层特化的成心区域，在 BMP 存在、Wnt 被前部内胚层抑制处特化，依赖 Nkx2-5、Mesp1、GATA。</li></ul>
+<h3 id="ch12-2">机制与流程</h3>
+<ol><li><strong>五谱系与位置</strong>：脊索中胚层（中轴）→轴旁→居间→侧板→头部间质；BMP 沿中-侧轴梯度诱导亚型，脊索 Noggin/Chordin 拮抗 BMP。</li><li><strong>体节特化</strong>：Mesogenin1 作用于 Tbx6 上游，是 PSM 命运“主调节物”；Tbx6 缺失则轴旁中胚层转成神经管（Sox2、Pax6 上调）。Hox 时空共线性（Hox 时钟）决定体节前后特征。</li><li><strong>体节发生</strong>：PSM 细胞 MET 上皮化形成上皮球壳包间充质核心；Notch-Delta 周期性激活定“时间”，Mesp→Eph 受体/ephrin 定“边界”。</li><li><strong>生骨节</strong>：腹内侧细胞 EMT 后向脊索迁移，受 Shh（脊索、底板）诱导，Noggin/Gremlin 屏蔽 BMP 是关键；经<strong>再分节 resegmentation</strong>（前一节前端+前一节尾端）组椎骨；脊索残余成髓核。</li><li><strong>骨谱系</strong>：轴旁（生骨节）→椎骨与颅面骨；侧板→四肢骨；颅神经嵴→部分颅面骨软骨。软骨内骨化五阶段：定型、致密、增殖、生长、软骨细胞死亡与新骨生成；Sox9→软骨细胞，Runx2→Osterix→骨细胞。</li><li><strong>肾（前中后肾）</strong>：前肾（原肾管诱导间充质成原肾小管）→中肾（中肾管中部诱导新小管；哺乳类前肾、中肾无过滤功能，中肾是造血干细胞来源之一，雄性残留为附睾、输精管）→后肾（输尿管芽+后肾间充质相互诱导，为永久肾）。</li><li><strong>心脏</strong>：两侧心区向中线迁移融合成单心管（失败即 cardia bifida）→环化（把前后极性转为左右极性）→区室与瓣膜。第一心区成左心室支架，第二心区补加心房与右心室。血细胞最初来自卵黄囊血岛；造血干细胞依次来自卵黄囊、中肾、胎肝，最终骨髓。</li></ol>
+<h3 id="ch12-3">易混/易错判断点</h3>
+<ul><li>中胚层形成与神经管形成<strong>同步</strong>，非其后；脊索不彻底退化，成髓核。</li><li>Pax1 是生骨节标记，Scleraxis 是腱（生腱节）标记；FGF8 由生肌节分泌诱导腱。</li><li>卫星细胞 Pax7⁺/Myf5⁻ 才是干细胞；Myostatin 缺失→肌肉增生。</li><li>血管发生（血岛致密）≠ 新血管发生（旧血管重塑）；FGF2 特化、VEGF 分化、Ang-1 包平滑肌。</li></ul>
+<h3 id="ch12-4">题型</h3>
+<p>名词解释（作业 8 个几乎原题）；简答：中胚层谱系与位置、体节诱导与 EMT/MET、骨谱系与两种成骨、三肾发育、心脏发育、造血干细胞来源与去向。</p>
+<hr>
+<h2 id="ch13">第20章 内胚层：消化与呼吸管道</h2>
+<h3 id="ch13-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>定型内胚层 definitive endoderm</strong>：上胚层细胞经原条迁移、取代脏壁内胚层而形成的胚胎内胚层；Sox17 是其标记，受 Nodal 诱导、BMP 抑制。</li><li><span class="star">★</span><strong>前肠 foregut</strong>：肠管最前段，分化出咽、食管、胃、肝、胆囊、胰腺、甲状腺与肺。</li><li><span class="star">★</span><strong>假复层纤毛柱状上皮</strong>：呼吸道上皮，由梭形、锥形、柱状和杯状细胞组成，核位置参差似多层，但每个细胞基底部都附于基膜，柱状细胞游离面有可摆动纤毛，具保护、分泌、清扫功能。</li></ul>
+<h3 id="ch13-2">机制与流程</h3>
+<ol><li><strong>起源与折叠</strong>：内胚层源于中内胚层；Wnt、FGF4、BMP 前后梯度决定器官前体。哺乳类肠管从两处相对迁移、中央融合；肠管前后开口是内胚层与外胚层唯一相遇区。</li><li><strong>肠管区域化</strong>：Sox17 调节特化但不赋予极性；脏壁中胚层 Wnt 在后部诱导 Cdx1/2→小肠上皮；背系膜连接驱动环化，隔断则肠变直、无绒毛。</li><li><strong>肝</strong>：心脏原基 FGF1/2 诱导前肠后部内胚层→肝母细胞（Hex⁺）→迁入横隔间充质→肝憩室→肝芽→造血祖细胞迁入（胎肝造血）。外胚层与脊索<strong>抑制</strong>肝，侧板 BMP/Wnt <strong>促进</strong>；Foxa1/2、HNF4a 开放染色质。</li><li><strong>胰</strong>：脊索经 Fgf2+Activin 抑制内胚层 Shh→血管内皮信号→Pdx1、Ptfa1 定型；背侧、腹侧胰芽融合。Ngn3 决定内分泌命运；β、α、δ、PP、ε 细胞。</li><li><strong>气管食管分离</strong>：前肠分隔为食管与呼吸憩室；间充质 Wnt-β-catenin 诱导腹侧成肺与气管，缺失则不分离，异位表达则成额外肺；Barx1 定背腹。肺间充质→分支，气管间充质→不分支。</li><li><strong>斑马鱼通路</strong>：Nodal（Cyc/Sqt）→Oep（共受体）→Bon(Mix)/Fau(Gata5)→Cas→Sox17。Bon 过表达拯救 oep 但不拯救 cas（Bon 在 Oep 下游、Cas 上游或平行）；cas 过表达可拯救 oep，并把中胚层转为内胚层。</li></ol>
+<h3 id="ch13-3">易混/易错判断点</h3>
+<ul><li>内胚层两个来源：脏壁内胚层（多成胚外内胚层）与定型内胚层。</li><li>心脏促肝、脊索抑肝；脊索却促胰（靠抑 Shh）。</li><li>肝、胰同源，该区具形成肝或胰的双能力。</li><li>气管不是从食管“长出来”，而是前肠分隔；肺是消化管衍生物。</li><li>肺是最后完成分化的器官，表面活性物质 A 经免疫系统传递为分娩信号。</li></ul>
+<h3 id="ch13-4">题型</h3>
+<p>名词解释 3–4 个；简答：内胚层折叠、消化/呼吸器官组成、肝胰信号网络、气管食管分离。</p>
+<hr>
+<h2 id="ch14">第21、22章 变态与再生</h2>
+<h3 id="ch14-1">必背名词</h3>
+<ul><li><span class="star">★</span><strong>变形 metamorphosis</strong>：由激素启动的胚后发育，形态结构、生理与生活习性在短期内发生显著改变；幼体主生长扩散，成体主繁殖。</li><li><span class="star">★</span><strong>直接发育</strong>：幼体与成体形态结构基本相同，仅成熟与否之差，如鱼、爬行、鸟、哺乳类。</li><li><span class="star">★</span><strong>次级幼虫 secondary larvae</strong>：与成体体形、体轴相同的幼虫（蝌蚪、毛毛虫），变态是在原体轴上删改旧结构、增加新结构。</li><li><span class="star">★</span><strong>完全变态</strong>：经卵→幼虫→蛹→成虫，幼虫与成虫形态截然不同，如蚕、蝶、蜜蜂。</li><li><span class="star">★</span><strong>成虫盘 imaginal discs</strong>：幼虫体内未分化细胞团（三龄幼虫约 19 个），变态后发育为腿、翅、触角等成体结构。</li><li><span class="star">★</span><strong>保幼激素 JH</strong>：与 20E 协同决定蜕皮方向——高 JH 蜕出幼虫，低 JH 成蛹，无 JH 成虫。</li><li><span class="star">★</span><strong>多线染色体</strong>：核内有丝分裂产生多股染色单体平行排列，处永久间期，有横带间带；疏松区（膨突）处 DNA 松开、正在转录。</li><li><span class="star">★</span><strong>成体雏形 imaginal rudiment</strong>：海胆幼虫左侧体腔囊形成的成体原基，成体几乎全部由它发育。</li><li><span class="star">★</span><strong>胚芽 blastema</strong>：再生时局部细胞增殖或迁移形成的未分化细胞团，生长分化后取代受损组织。</li><li><span class="star">★</span><strong>垂唇 hypostome</strong>：水螅口周圆锥突起，是头部组织中心，产头部激活信号与头部抑制信号（沿体轴递减梯度）。</li><li><span class="star">★</span><strong>新建再生 epimorphosis</strong>：成体结构去分化成胚芽、再分化成新结构，如蝾螈肢、斑马鱼鳍。</li><li><span class="star">★</span><strong>cNeoblast</strong>：涡虫克隆性成体多能干细胞，标记 Smedwi-1；单个细胞即可产生所有细胞类型并恢复再生能力。</li></ul>
+<h3 id="ch14-2">机制与流程</h3>
+<ol><li><strong>两栖类</strong>：T4 为前激素，经脱碘酶 II 转 T3，脱碘酶 III 灭活；TR 须与 RXR 成二聚体。低激素时 TR-RXR 募集 HDAC 抑制靶基因；激素升高后换为 HAT 共激活物，诱导 TRβ 正反馈，最终反馈抑制使变态结束（阈值模型）。四类变化：生长（四肢）、凋亡（尾）、重建（肠）、再规范（肝酶）。</li><li><strong>昆虫</strong>：20E 启动基因级联，JH 定方向。成虫盘远近轴由 Wg、Dpp 梯度→Distal-less/dachshund/homothorax；Wg 兼定背腹轴。</li><li><strong>四种再生模式</strong>：干细胞介导（涡虫、造血）、新建（蝾螈肢、斑马鱼鳍）、变形/转分化（水螅）、补偿性（哺乳类肝）。</li><li><strong>水螅</strong>：三种干细胞（内外胚层单能祖细胞、间质多能干细胞）；垂唇处 Wnt-β-catenin 激活。切头→Wnt 激活新建头；切垂唇→切面上皮 Wnt3 上调、<strong>无增殖</strong>的转分化；切上半段→损伤细胞凋亡前“Wnt3 风暴”→间质细胞增殖+上皮再分化。</li><li><strong>涡虫</strong>：cNeoblast→再生胚盘；sigma(soxP-2) 多能、zeta 主成上皮；后端 Wnt-β-catenin 促尾抑头，前端 Notum 抑 Wnt 促头；敲减 β-catenin 可使无再生力涡虫长出头。</li><li><strong>蝾螈</strong>：6–12 h 形成顶端表皮帽 AEC→远端细胞去分化成谱系限制性祖细胞→胚芽增殖→再分化；神经与 AEC 产 nAG，BMP2/7+FGF2/8 珠可诱导异位肢；巨噬细胞必需。胚芽是异质性祖细胞集合，非多能细胞群。</li><li><strong>斑马鱼</strong>：尾鳍 12 h 封闭成 AEC，24 h 远端 msxb⁺慢增殖、近端快增殖；Wnt/β-catenin 时空调控关键。心肌再生=新建+补偿，已分化心肌细胞增殖；Notch 激活心房细胞变形再生；Zebrabow 追踪证实。</li><li><strong>哺乳类</strong>：肝为补偿性再生，无胚芽、不去分化；再生响应增强子（K-IEN、Z-IEN、H-IEN）解释再生能力在脊椎动物中的不均匀分布与丢失。</li></ol>
+<h3 id="ch14-3">易混/易错判断点</h3>
+<ul><li>T4 是前激素，活性形式是 T3；TR 不能单独工作。</li><li>高 JH→幼虫、低 JH→蛹、无 JH→成虫（方向勿倒）。</li><li>海胆为初级幼虫，蝌蚪、毛毛虫为次级幼虫。</li><li>水螅切垂唇=转分化（无增殖）；切上半段=新建再生。</li><li>肝再生无胚芽；蝾螈胚芽非多能干细胞。</li><li>涡虫 Wnt 在后方促尾，前方 Notum 促头。</li></ul>
+<h3 id="ch14-4">题型</h3>
+<p>名词解释（12 个作业原题，命中率最高）；简答：四种再生模式+代表物种、Wnt-β-catenin 在再生中的作用、斑马鱼心肌与尾鳍再生、两栖类与昆虫激素比较、成虫盘与多线染色体。论述 20 分极可能落在“再生能力差异原因/再生医学意义”。</p>
+<hr>
+<h2 id="ch15">复习建议</h2>
+<h3 id="ch15-1">一、按分值分配时间（不是按章节顺序）</h3>
+<p>按 CC98 考频统计（陈军/余超两年卷 + 18 年卷）：</p>
+<div class="tw"><table><thead><tr><th>权重</th><th>章节</th><th>建议投入</th></tr></thead><tbody><tr><td>≈33%</td><td>第 6、7 章（性别决定、配子发生、受精）</td><td>约 1/3 时间，重点中的重点</td></tr><tr><td>≈15%</td><td>第 18 章（外胚层：神经管、神经嵴）</td><td>完整背</td></tr><tr><td>≈15%</td><td>第 19–21/22 章（中胚层、内胚层、变态与再生）</td><td>完整背</td></tr><tr><td>≈15%</td><td>第 10、11 章（体轴与诱导）</td><td>完整背</td></tr><tr><td>其余</td><td>绪论、2–5、8、9、12、20 章</td><td>只背名词 + 易错判断</td></tr></tbody></table></div>
+<p>理由：考频统计里第 6、7 章占三分之一，而历年卷“知识点反复出现”，把 33% 那部分吃透的性价比远高于把第 1 章读第三遍。</p>
+<h3 id="ch15-2">二、四轮推进（12-25 至 01-08，约两周）</h3>
+<ol><li><strong>第一轮：名词解释全打通（最优先）</strong><ul class="sub"><li>全卷名解 10 题 ×2 分，是唯一可以靠背诵稳定拿满分的题型。</li><li>做法：把本笔记各章“必背名词”（<span class="star">★</span> 标记者）抄成卡片，每张只写术语 + 3 句定义；反复过到能脱稿说出关键词（英文 + 中文）。</li><li>覆盖 CC98 名词解释整理文档（红色标注历年出现过的）里的全部条目。</li></ul></li><li><strong>第二轮：高频章的五分简答（第 6、7 章 + 第 18、19 章）</strong><ul class="sub"><li>每章挑 6–8 个“五步式”答案背结构，不背全文：背的是<strong>要点顺序</strong>，考场上展开。</li><li>最高优先：精子发生四阶段、卵子发生三阶段、两次减数分裂阻滞与解除、Sry/Sox9/Wnt4 证据链、海胆顶体反应五步、快速/慢速阻止多精、神经嵴迁移与命运、三肾发育、骨谱系与两种成骨。</li></ul></li><li><strong>第三轮：论述题两条主线</strong><ul class="sub"><li>历年 20 分论述集中在两类：①<strong>体轴建立</strong>（果蝇三层次网络 + bicoid 五步 + 背腹 dorsal；脊椎动物 Wnt/BMP 梯度）；②<strong>分子机制串联</strong>（Wnt 通路 + 体轴 + 实验证明）。</li><li>CC98 2025-2026 卷大题就是“Wnt 通路示意图填空 + 决定哪个体轴 + 如何决定 + 实验证明”，把这条线按“通路→体轴→证据”三段背到能画图。</li></ul></li><li><strong>第四轮：判断题与英文选择专项（考前 2–3 天）</strong><ul class="sub"><li>判断题 10 题 ×1 分，几乎全部出自本笔记各章“易混/易错判断点”，直接过一遍即可。</li><li>英文选择 10 题 ×1 分：只考“认概念”，把术语英文写法过一遍（spermiogenesis、capacitation、cortical reaction、neural crest、organizer、gastrulation、morphogen…）。</li></ul></li></ol>
+<h3 id="ch15-3">三、明确可以放弃的部分</h3>
+<ul><li>信号通路的具体磷酸化级联细节（考频统计明确“信号通路具体流程机制几乎没考”），只需记住“配体→受体→核心转录因子→靶基因”四段骨架。</li><li>各章课件里的大量物种学名、实验人名年份（除 Gurdon、Dolly、Spemann、Roux/Driesch、1995 诺奖这几个必考）。</li><li>第 1 章绪论的学科史细节；第 2、3 章的卵裂方式细节只需记住对照表。</li></ul>
+<h3 id="ch15-4">四、考前最后一遍的顺序</h3>
+<p>按“最容易得分”排序过：名词解释卡片 → 各章易错判断点 → 五条论述骨架（果蝇前后轴、脊椎动物背腹轴/前后轴、组织者与诱导、性别决定、再生模式）→ 2 张对照表（卵裂—囊胚、突变体表型）。</p>
+<h3 id="ch15-5">五、资料来源与可靠性说明</h3>
+<ul><li>题型与分值来自 2022–2025 三份 CC98 回忆卷，<strong>不是教务处官方题型说明</strong>；2026-2027 秋冬若题型调整，以 01-04 复习课老师现场说明为准（余超已确认最后一次课他和陈军都到场，只带复习不讲课）。</li><li>考频权重来自 CC98 考频统计帖（两年卷 + 一张 18 年卷，样本量小），只能作时间分配参考，不能当保证。</li><li>老师强调点来自智云 14 次课字幕的关键词检索，属“字幕原话”，但字幕有识别误差，具体表述以课件为准。</li></ul>
+<hr>
+<h2 id="ch16">背诵优先级总表</h2>
+<ol><li>第 6、7 章名词 + 四阶段/三阶段/两次阻滞 + Sry-Sox9-Wnt4 + 海胆受精五步 + 阻止多精（≈33%）</li><li>第 18 章神经嵴（迁移+四区命运）+ 初/次级神经胚形成</li><li>第 10、11 章背唇移植实验 + 组织者四功能 + Wnt/BMP 梯度</li><li>第 19 章三肾 + 骨谱系 + 五谱系位置；第 21/22 章四种再生模式 + Wnt-β-catenin</li><li>第 8 章卵裂—囊胚对照表 + 原肠六方式；第 9 章三层次网络 + bicoid 五步 + 突变体表</li><li>绪论/2–5 章：三种特化模式 + 印迹 + 四条旁分泌通路 + 干细胞巢</li><li>第 12 章：原条 + 胚外五结构功能 + 纤毛左右轴；第 20 章：肝胰信号 + 气管食管分离</li></ol>
+</article>
+</section>
+
+<section id="view-cards" class="view">
+  <div class="filters">
+    <select id="chFilter"></select>
+    <label class="chk"><input type="checkbox" id="starOnly">只看 ★</label>
+    <label class="chk"><input type="checkbox" id="unseenOnly">只练没掌握</label>
+    <button class="chk" id="btnReset">全部重来</button>
+  </div>
+  <div class="prow"><span id="progTxt">0 / 0</span><span id="progPct"></span></div>
+  <div class="progress"><i id="progBar"></i></div>
+  <div class="flashcard" id="card">
+    <div class="chip" id="cardCh"></div>
+    <div class="term" id="cardTerm"></div>
+    <div class="def" id="cardDef"></div>
+    <div class="hint" id="cardHint"></div>
+  </div>
+  <div class="acts">
+    <button class="bad" id="btnBad">没记住</button>
+    <button class="good" id="btnGood">记住了</button>
+  </div>
+  <div class="nav">
+    <button id="btnPrev">上一张</button>
+    <button id="btnNext">下一张</button>
+    <button id="btnShuffle">打乱</button>
+  </div>
+</section>
+
+<button id="top" aria-label="回到顶部">↑</button>
+
+<div id="searchWrap" class="hidden">
+  <div class="sbar">
+    <input id="q" type="search" placeholder="搜名词、术语、关键词" autocomplete="off" autocorrect="off">
+    <button id="qclose">关闭</button>
+  </div>
+  <div id="results"><div class="rempty">输入关键词开始搜索</div></div>
+</div>
+
+<script>
+var CARDS = [{"i": 0, "term": "发育 development", "def": "多细胞生物的受精卵经细胞增殖、分化，从无到有、由简到繁自我构建与自我组织个体的过程及其中各种复杂变化；本质是基因型按严格时空时序转换为表型。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 1, "term": "先成论 preformation / 后成论（渐成论）epigenesis", "def": "先成论认为胚胎预先存在于精子或卵中、发育只是长大（18 世纪极端化为“套装理论”）；后成论认为胚胎由简到繁逐渐形成，Aristotle 赞成，Wolff《发生论》奠定基础。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 2, "term": "细胞分化 cell differentiation", "def": "同一受精卵来源的细胞经囊胚、原肠胚、神经胚等相继阶段逐渐出现差异，产生形态结构、生理功能与生化特征均不同的细胞类型。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 3, "term": "细胞定型 commitment", "def": "细胞被赋予特定“使命/命运”并进入程序性分化的过程；此时尚无特化形态与生化特征，但已确定分化程序，含特化与决定两个阶段。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 4, "term": "特化 specification", "def": "细胞已向特定类型转变，命运仍可被外界信号逆转，分离培养仍按原命运发育。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 5, "term": "决定 determination", "def": "细胞已确定分化方向并进入该类型的分化程序，正常发育中不可逆，改变环境仍发育为该类型。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 6, "term": "自主特化 autonomous specification", "def": "由卵裂球分得的形态发生决定子决定命运，胚胎如自我分化各部分组装成的镶嵌体；分离后仍形成其负责结构，缺失则该结构缺失。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 7, "term": "条件型（调整型）特化 conditional specification", "def": "相邻细胞通过相互作用决定一方或双方命运；早期分离一个卵裂球，其余细胞可改变命运填补空缺，仍成完整个体。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 8, "term": "合包体特化 syncytial specification", "def": "卵质不分裂，细胞核特化取决于所处细胞质中形态素（Bicoid、Nanos）浓度梯度；见于大部分昆虫。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 9, "term": "细胞质定域 cytoplasmic localization", "def": "形态发生决定子在卵质中分区分布，卵裂时被准确分配到一定卵裂球，从而决定细胞分化方向。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 10, "term": "母源基因效应 maternal gene effect", "def": "母体基因在卵子发生中已编码早期卵裂与发育程序，并决定胚胎体轴及细胞分化大格局；去除合子核的受精卵仍能发育成囊胚。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 11, "term": "印迹基因 imprinted gene", "def": "配子发生中 DNA 甲基化几乎全被抹去，但约 100 个哺乳动物基因保留甲基化且精、卵来源不同；剂量必须适当，确保子代经有性生殖产生。", "star": true, "ch": "绪论 发育生物学概论"}, {"i": 12, "term": "遗传补偿效应 GCR", "def": "敲低基因出现表型而完全敲除突变体反而正常；因突变体中补偿基因表达上调弥补功能缺失（Rossi 2015 egfl7；Ma、El-Brolosy 2019 阐明机制）。", "star": false, "ch": "绪论 发育生物学概论"}, {"i": 13, "term": "形态发生 morphogenesis", "def": "不同细胞并非随机排列，而是整合成具有三维空间结构和特定功能的组织与器官的构建过程；同种细胞也可构建成不同形态。", "star": true, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 14, "term": "近分泌相互作用 juxtacrine interaction", "def": "一个细胞表面的膜蛋白与相邻细胞表面受体直接结合，配体不扩散；分同种结合与杂合结合。", "star": false, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 15, "term": "旁分泌相互作用 paracrine interaction", "def": "细胞合成分泌的可扩散蛋白（旁分泌因子 paracrine factor / 生长分化因子 GDF）经短距离扩散诱导邻近细胞改变。", "star": true, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 16, "term": "钙粘蛋白 cadherins", "def": "钙依赖的细胞粘附分子，胞外域介导同型细胞粘附，胞内经连环素 catenins 连接肌动蛋白骨架，调节细胞形态与迁移；按组织分 E- / P- / N-cadherin。", "star": false, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 17, "term": "整合素 integrins", "def": "α、β 两亚基组成的细胞外基质受体，在折叠（失活）与伸展（活化）间切换，经 talin、vinculin 传至 α-actinin 改变细胞骨架，整合胞内外信号决定细胞命运。", "star": false, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 18, "term": "上皮-间充质转化 EMT", "def": "上皮细胞失去 E-cadherin、获得 N-cadherin，脱离上皮层成为可迁移间充质细胞；见于神经嵴分散、体节形成、损伤修复与癌转移。（老师明言“考试也会经常考到”）", "star": true, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 19, "term": "诱导与感应力 induction and competence", "def": "相邻两种细胞互作使一方或双方改变分化方向称诱导；诱导者 inducer 发信号，感应者 responder 应答，其应答能力称感应力，取决于感应因子（如 Pax6 只在头部表达，故躯干不能被视泡诱导成晶状体）。", "star": true, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 20, "term": "指导性／允许性相互作用", "def": "指导性指无诱导信号则感应细胞不能按特定途径分化（视泡诱导晶状体）；允许性指细胞已特化，只需基质（fibronectin、laminin）允许其特性显现。", "star": false, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 21, "term": "成形素 morphogen", "def": "分泌到胞外、以浓度梯度诱导邻近细胞不同命运的可溶性分子；合胞体发育中转录因子梯度也算成形素（如 Activin 梯度诱导不同基因表达）。", "star": false, "ch": "第4章 细胞通讯：形态发生的机制"}, {"i": 22, "term": "干细胞 stem cell", "def": "具自我更新分裂能力，且子代可分化成多种细胞；存在于特定组织者称组织特异（成体）干细胞。", "star": false, "ch": "第5章 干细胞：潜能与干细胞巢"}, {"i": 23, "term": "胚胎干细胞 ESC", "def": "来自囊胚内细胞团 ICM，可无限增殖并保持未分化，能产生身体任何细胞类型。", "star": true, "ch": "第5章 干细胞：潜能与干细胞巢"}, {"i": 24, "term": "iPSC", "def": "分化细胞（如成纤维细胞）导入因子体外脱分化获得的多能干细胞（Yamanaka，2012 诺奖）。", "star": false, "ch": "第5章 干细胞：潜能与干细胞巢"}, {"i": 25, "term": "干细胞巢 niche", "def": "维持干细胞自我更新与分化抉择的微环境，含物理（巢结构、ECM、粘附、机械力、密度）与化学（内分泌、旁分泌、近分泌因子）调节，另有细胞质决定因子（不对称分裂）、转录与表观调控。", "star": true, "ch": "第5章 干细胞：潜能与干细胞巢"}, {"i": 26, "term": "类器官 organoid", "def": "干细胞体外培养成具三维结构、含多种细胞类型、结构与功能类似体内器官的培养物。", "star": true, "ch": "第5章 干细胞：潜能与干细胞巢"}, {"i": 27, "term": "原生殖细胞 PGCs", "def": "胚胎早期产生的、具有分化为生殖细胞潜能的细胞；不由性腺本身产生，而在别处形成后经趋化因子引导迁移到生殖嵴。进入性腺后仍为双潜能，最终发育为精子还是卵子取决于性腺环境。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 28, "term": "生殖质 germ plasm", "def": "卵子中以特殊蛋白质和 mRNA 定位形成的细胞质成分，含生殖质的细胞被决定为生殖细胞。“惰性基因组假说”认为其成分抑制转录与翻译，使细胞被禁止变成其他类型。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 29, "term": "初级性别决定 primary sex determination", "def": "由双潜能性腺发育成睾丸还是卵巢所决定的性别。哺乳类严格由染色体决定，Y 染色体短臂上的 Sry 基因编码睾丸决定因子 TDF。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 30, "term": "次级性别决定 secondary sex determination", "def": "由性腺分泌的激素决定的性腺外表型（雄：阴茎、精囊、前列腺；雌：阴道、子宫颈、子宫、输卵管、乳腺）。分胚胎器官发生期与青春期两期。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 31, "term": "精子变态 spermiogenesis", "def": "圆形精子细胞经形态分化成为成熟精子的过程；核内组蛋白被鱼精蛋白 protamine 取代而高度浓缩，高尔基体形成顶体泡，线粒体后移成线粒体环，中心粒形成鞭毛，多余细胞质抛弃。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 32, "term": "卵泡闭锁 follicle atresia", "def": "卵泡在发育途中以细胞凋亡方式退化消失；出生时数百万初级卵母细胞，一生仅约 400 个成熟。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 33, "term": "极体 polar body", "def": "卵子减数分裂时细胞质不均等分配所产生的小细胞，几乎不含细胞质；可视为完全退化的卵细胞，发育中不再起作用。", "star": true, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 34, "term": "灯刷染色体 lampbrush chromosome", "def": "双线期卵母细胞染色体解聚形成的侧环结构，环上正活跃转录 RNA；是卵母细胞储备母源 mRNA 的形态学证据。", "star": false, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 35, "term": "MPF", "def": "由调节亚基 cyclin B 与催化亚基 P34（周期蛋白依赖型激酶）组成的复合物，驱动细胞进入 M 期。（作业清单写作 MFP，课件原文为 MPF）", "star": false, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 36, "term": "雄激素不敏感综合征 AIS", "def": "雄激素受体突变使受体失去功能，睾酮虽能入胞但不能作为转录因子起效，XY 个体发育出女性表型。", "star": false, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 37, "term": "雌雄嵌合体 gynandromorph", "def": "身体部分区域雄性、部分雌性的个体。果蝇由早期一个核丢失 X 染色体造成，XO 细胞表现雄性、XX 细胞表现雌性，说明每个细胞自主“决定”性别。", "star": false, "ch": "第6章 性别决定与配子发生（★考频最高，约 33% 的一半）"}, {"i": 38, "term": "受精 fertilization", "def": "两性配子融合创造继承双亲基因组的新个体的过程。两个功能：把父母基因传给后代；启动卵细胞质反应使发育得以进行。", "star": true, "ch": "第7章 受精"}, {"i": 39, "term": "顶体反应 acrosome reaction", "def": "精子质膜与顶体外膜融合、以胞吐方式释放顶体内容物的过程。海胆中由卵胶膜成分启动、Ca²⁺ 内流介导，顶体突起伸出，蛋白酶在卵黄膜上开出通道。", "star": true, "ch": "第7章 受精"}, {"i": 40, "term": "精子获能 capacitation", "def": "哺乳动物精子在雌性生殖道内获得受精能力的过程，分两步——去除精子表面胆固醇与氨基多糖，再使质膜糖蛋白改变，为顶体反应作准备。获能精子用精液处理又可去获能。", "star": true, "ch": "第7章 受精"}, {"i": 41, "term": "超激活 hyperactivation", "def": "获能精子表现出的运动方式改变、活力显著增强的状态。", "star": false, "ch": "第7章 受精"}, {"i": 42, "term": "皮层反应 cortical reaction", "def": "精子入卵后皮层颗粒与卵质膜融合并胞吐，内容物释放到质膜与卵黄膜之间形成受精膜，是慢速阻止多精的机制。", "star": true, "ch": "第7章 受精"}, {"i": 43, "term": "受精膜 fertilization envelope", "def": "皮层颗粒释放的粘多糖形成渗透梯度吸水，使卵黄膜膨胀举起而成的膜，再由过氧化物酶交联酪氨酸残基而硬化。", "star": false, "ch": "第7章 受精"}, {"i": 44, "term": "结合素 bindin", "def": "海胆顶体突起上的物种特异性识别蛋白，只能凝集同种去膜卵。", "star": false, "ch": "第7章 受精"}, {"i": 45, "term": "Resact", "def": "从海胆 <em>Arbacia punctulata<\/em> 卵胶膜中分离的 14 氨基酸精子激活肽，与精子质膜受体结合后激活动力蛋白 ATPase 与线粒体产能，引起趋化。", "star": false, "ch": "第7章 受精"}, {"i": 46, "term": "皮质颗粒 cortical granule", "def": "卵子发生中由高尔基体产生、成熟时迁至质膜下的膜包围小泡，含蛋白水解酶、多磺酸基粘多糖、透明素 hyalin。", "star": false, "ch": "第7章 受精"}, {"i": 47, "term": "孤雌生殖 parthenogenesis", "def": "完全无精子参与，仅借物理或化学刺激而产生全部雌性后裔（主要见于无脊椎动物）。", "star": true, "ch": "第7章 受精"}, {"i": 48, "term": "雌核发育 gynogenesis", "def": "卵需近缘两性种精子激活才能发育，但不发生雌雄原核融合，精子染色体被排斥，仅由雌核遗传物质主导发育。", "star": true, "ch": "第7章 受精"}, {"i": 49, "term": "透明带 zona pellucida", "def": "哺乳类卵外糖蛋白外被，由 ZP1、ZP2、ZP3 聚合成果冻状网，ZP1 交联 ZP2/ZP3 长链。", "star": false, "ch": "第7章 受精"}, {"i": 50, "term": "卵裂 cleavage", "def": "受精卵经多次重复有丝分裂形成许多细胞的过程；子细胞称卵裂球 blastomere。", "star": true, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 51, "term": "囊胚 blastula / blastocyst", "def": "卵裂球包裹中空囊腔（囊胚腔 blastocoel）的胚胎。", "star": false, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 52, "term": "原肠运动 gastrulation", "def": "囊胚细胞经迁移、重排、再组合形成二胚层或三胚层原肠胚的过程。", "star": true, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 53, "term": "体轴形成 axis formation", "def": "前后轴、背腹轴、左右轴的建立。", "star": false, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 54, "term": "母源-胚胎转换 MZT", "def": "母源 mRNA 降解、合子基因组开始控制发育的转折；爪蟾第 13 次卵裂（囊胚中期转换），哺乳动物第 1 次卵裂，果蝇第 13 次（合子转录约第 11 次开始、14 次大增）。", "star": true, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 55, "term": "表面卵裂／盘状囊胚／外包／滋养层细胞", "def": "昆虫核先分裂形成活质体，迁至周缘成合胞体后细胞化，无囊胚腔；端黄卵盘状卵裂形成盘状囊胚（鱼有胚盘下腔、下胚层与上胚层，鸟有明区/暗区/边沿带）；外包指盘状囊胚表面细胞沿边缘向植物极延伸包围；滋养层为哺乳囊胚外层，只形成胚外结构。", "star": false, "ch": "第8章 卵裂、囊胚、原肠运动与体轴形成"}, {"i": 56, "term": "合胞体 syncytium", "def": "果蝇中央黄卵表面卵裂，核分裂而细胞不分裂形成的多核共同体。", "star": true, "ch": "第9章 果蝇体轴形成机制"}, {"i": 57, "term": "极细胞 pole cells", "def": "第 9 次卵裂后约 5 个核到达后极表面，将分化为成体配子。", "star": true, "ch": "第9章 果蝇体轴形成机制"}, {"i": 58, "term": "母源效应基因", "def": "在母体中活跃、产物（蛋白/mRNA）置于卵内指导早期发育的基因；其表型取决于母本基因型。", "star": true, "ch": "第9章 果蝇体轴形成机制"}, {"i": 59, "term": "分节基因", "def": "按前后轴把胚胎划为重复体节的基因，突变致体节或身体部分缺失；含缝隙、配对法则、体节极化三类。", "star": true, "ch": "第9章 果蝇体轴形成机制"}, {"i": 60, "term": "同源异型基因", "def": "决定每个体节形态特征的“选择者”基因，编码含同源异型框的转录因子。", "star": true, "ch": "第9章 果蝇体轴形成机制"}, {"i": 61, "term": "细胞命运决定图 fate map", "def": "标记囊胚期具有不同发育命运的卵裂球沿动植物极逐层分布的图谱。海胆在 60 细胞囊胚期细胞命运已经特化。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 62, "term": "灰色新月区 grey crescent", "def": "两栖类卵受精后，皮层细胞质相对内部卵黄细胞质发生转动（皮质转动），往精子入卵点方向转动约 30°，于精子入卵点对侧形成含色素颗粒、呈灰色的新月状区域。该区将发育为背侧，是胚孔背唇发生处。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 63, "term": "胚胎诱导 embryonic induction", "def": "胚胎发育中一部分细胞对邻近细胞的形态发生产生影响并决定其分化方向的作用。实质是细胞分化与形态发生所需的细胞间通信，属依赖性分化；反应组织必须具备感应能力。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 64, "term": "初级胚胎诱导 primary embryonic induction", "def": "胚孔背唇诱导外胚层形成神经板并组织整个胚胎、奠定胚体中轴结构的现象。此后的器官形成诱导称次级、三级诱导。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 65, "term": "胚胎组织者 Spemann's organizer", "def": "能够诱导外胚层形成神经组织、并能与其他组织一起调整为中轴器官的胚孔背唇部分。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 66, "term": "Nieuwkoop 中心", "def": "卵裂后灰色新月区植物极卵裂球所含激活的形态发生因子（背部决定因子）区域，对 Spemann 组织者有特殊诱导能力，将发育为胚胎背部；β-catenin 在此入核。", "star": true, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 67, "term": "中胚层形成的诱导", "def": "植物极细胞分泌 FGF、TGF-β（Vg1、VegT、activin）、Wnt 等因子，诱导赤道环带细胞特化为中胚层。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 68, "term": "胚孔背唇 dorsal lip of the blastopore", "def": "边缘带细胞因内陷成瓶状细胞，在胚胎表面构成的狭缝式唇状结构；其出现标志原肠形成开始。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 69, "term": "囊胚中期转换 MBT", "def": "第 12 次卵裂时合子基因组活化、卵裂球获得主动运动能力、分裂变慢且不同步；启动事件之一是晚期囊胚某些基因启动子去甲基化。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 70, "term": "卵黄栓 yolk plug", "def": "原肠晚期环形胚孔中央仍暴露于植物极表面的大内胚层细胞团，最终被包入胚胎内部。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 71, "term": "上胚层/下胚层（斑马鱼）", "def": "胚环表面细胞层称上胚层，内细胞层称下胚层。上胚层的预定神经细胞集中延伸成神经柱→神经管，其余成表皮外胚层。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 72, "term": "胚盾 embryonic shield", "def": "斑马鱼上、下胚层在预定背侧相互穿插形成的加厚细胞区，功能相当于两栖类胚孔背唇，即斑马鱼的组织者。", "star": false, "ch": "第10、11章 早期胚胎发育与体轴形成（考频约 15%）"}, {"i": 73, "term": "羊膜卵 amniote egg", "def": "胚胎发育过程中体外包有羊膜的卵，是爬行类、鸟类、哺乳类的主要特征，为脊椎动物进化史上的飞跃。保证陆地繁殖不依赖水；卵壳防水分蒸发、防机械损伤、减少细菌侵入，并能透气完成气体代谢。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 74, "term": "羊膜 amnion", "def": "由胚盘区外围环绕胚体一周的羊膜褶发展，逐渐增高并在胚体背上方聚拢合并成羊膜囊。内表面为胚外外胚层、外面附胚外中胚层；囊壁平滑肌纤维可收缩使羊水震动，防止胚胎各部粘连致畸。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 75, "term": "卵黄囊 yolk sac", "def": "内层来自内胚层、外层来自脏壁中胚层；有突起与褶壁陷入卵黄以扩大接触面，通过分泌物分解消化卵黄供胚胎吸收。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 76, "term": "尿囊 allantois", "def": "后肠向腹面突出的盲囊，内层内胚层、外层脏壁中胚层；与绒毛膜结合为尿囊绒毛膜，微血管密布，是胚胎期呼吸器官，并集存尿酸、尿素等代谢物。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 77, "term": "绒毛膜 chorion（浆膜）", "def": "鸟类来源于羊膜褶外壁，外层胚外外胚层、内层胚外体壁中胚层；是胚胎最外层，包围羊膜囊、卵黄囊与尿囊；与尿囊接触后其血管与胚胎心脏血流连通，是主要气体交换场所。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 78, "term": "胎盘 placenta", "def": "后兽类与真兽类妊娠期间由胚胎胚膜与母体子宫内膜联合长成的母子间物质交换过渡性器官，还产生维持妊娠的激素，是重要内分泌器官。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 79, "term": "胎盘屏障", "def": "胎盘上胎儿与母体两套相对独立的循环系统，绒毛膜可视为半透膜，母血在绒毛间流动、胎血在绒毛内流动并进行选择性物质交换。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 80, "term": "胚盘 blastoderm", "def": "鸟类端黄卵盘状不完全卵裂，卵裂只在胚盘进行；分中央明区（发育为胚胎本体）、周围暗区（发育为胚外结构）及两者之间多层细胞的边沿带。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 81, "term": "原条 primitive streak", "def": "鸟类、爬行类、哺乳类原肠发生的主要结构特征；原条细胞起源于上胚层后端边沿带的细胞隆起，经细胞互相穿插、集中与延伸向头端生长，最终占明区 60–75%。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 82, "term": "原结 primitive knot / Hensen's node", "def": "原条前端加厚的细胞区，中央下陷形成原窝；功能相当于两栖类胚孔背唇和鱼类胚盾。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 83, "term": "生殖新月 germinal crescent", "def": "鸟类下胚层细胞被限制分布在明区前端区域，不形成任何胚胎结构，但含生殖细胞前体，最终经血管迁移到性腺。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 84, "term": "内细胞团 ICM", "def": "哺乳动物囊胚期最早出现，又称胚细胞，将发育为胎儿。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 85, "term": "滋养层 trophoblast", "def": "沿透明带内壁扩展排列的细胞，将发育为胎膜与胎盘等胚外组织。", "star": true, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 86, "term": "致密化 compaction", "def": "哺乳类卵裂的关键特征，E-cadherin 等黏附蛋白表达，卵裂球间逐渐形成紧密连接。", "star": false, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 87, "term": "着床 implantation", "def": "胚泡与母体子宫壁共同形成胎盘而固着于子宫、并从母体获得营养排出代谢废物的过程；着床前须先“孵化出壳”。", "star": false, "ch": "第12章 鸟类与哺乳类早期发育、胚外结构"}, {"i": 88, "term": "神经管 neural tube", "def": "神经板细胞沿其长轴边缘折叠并在中线接合形成的管状结构，是神经胚形成的典型特征；前端膨大为脑，后部为脊髓。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 89, "term": "神经胚 neurula", "def": "正在进行神经胚形成的胚胎。", "star": false, "ch": "第18章 外胚层器官发生"}, {"i": 90, "term": "初级神经胚形成 primary neurulation", "def": "神经板周围细胞引导神经板细胞增殖、内陷，并与表面外胚层分离，形成中空管道；产生神经管前部。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 91, "term": "次级神经胚形成 secondary neurulation", "def": "神经管起源于间充质细胞聚集成的实心髓索，其后中央出现空腔并彼此融合成空心管；产生神经管后部（尾芽区），表面外胚层与神经外胚层基本不关联、独立发育。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 92, "term": "EMT", "def": "上皮细胞失去黏附连接（E-cadherin 下调）并获得迁移能力的过程；神经嵴细胞分层即经 EMT。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 93, "term": "神经嵴 neural crest", "def": "神经管背侧与表面外胚层交界处经 EMT 脱离、沿前后轴迁移并分化出多种细胞类型的过渡性结构，被称为“第四胚层”；成体及晚期胚胎中不存在。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 94, "term": "外胚层基板 ectodermal placode", "def": "外胚层表面局部增厚区；分颅感觉基板（嗅、听、晶状体）与非感觉性皮肤结构基板（毛发、牙齿、羽毛、乳腺、汗腺）。", "star": true, "ch": "第18章 外胚层器官发生"}, {"i": 95, "term": "泛基板场 PPF", "def": "受诱导后离散成各个基板的共同前体区域。", "star": false, "ch": "第18章 外胚层器官发生"}, {"i": 96, "term": "菱脑节 rhombomere", "def": "周期性膨大将菱脑分成区室，每节表达特定转录因子组合，产生不同命运的神经元。", "star": false, "ch": "第18章 外胚层器官发生"}, {"i": 97, "term": "铰合点 MHP/DLHP", "def": "内侧铰合点与背外侧铰合点，是神经板弯曲与神经沟形成的关键调节点。", "star": false, "ch": "第18章 外胚层器官发生"}, {"i": 98, "term": "轴旁中胚层 paraxial mesoderm", "def": "位于脊索与神经管两侧的背部体节中胚层，形成体节，产生椎骨、肋骨、骨骼肌和背部真皮。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 99, "term": "居间中胚层 intermediate mesoderm", "def": "位于轴旁中胚层外侧，形成泌尿生殖系统（肾、生殖腺及导管），特化需 Pax2、Pax8、Lim1。（老师强调“三部分要记住”）", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 100, "term": "侧板中胚层 lateral plate mesoderm", "def": "离脊索最远，分体壁中胚层（与外表皮成胚体壁）和脏壁中胚层（与内胚层成胚脏壁），形成心脏、血管、血细胞、体腔内壁及四肢骨骼。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 101, "term": "体节 somite", "def": "前体节中胚层分节形成的上皮性团块，分生骨节、生皮肌节（生肌节+生皮节）与生腱节，是形体模式建成的基本单位。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 102, "term": "PSM 前体节中胚层", "def": "轴旁中胚层尾端尚未分节的均一间充质细胞集落（体节板），表达 Brachyury(T)、Tbx6、Mesogenin。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 103, "term": "NMP 神经中胚层祖细胞", "def": "尾侧双潜能干细胞群，可同时产生神经管与轴旁中胚层；FGF8、Wnt3a 维持其祖细胞状态，前部视黄酸 RA 梯度促其分化。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 104, "term": "膜内骨化", "def": "间充质直接转变为骨，主要见于颅骨、面骨（神经嵴与头部间质）。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 105, "term": "软骨内骨化", "def": "间充质先分化成软骨、再被骨替代，是脊椎、肋骨与四肢骨的发生方式。", "star": true, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 106, "term": "体腔 coelom", "def": "体壁中胚层与脏壁中胚层之间的腔隙，哺乳类折叠为胸膜腔、围心腔、腹膜腔。", "star": false, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 107, "term": "生心中胚层 cardiogenic mesoderm", "def": "脏壁中胚层特化的成心区域，在 BMP 存在、Wnt 被前部内胚层抑制处特化，依赖 Nkx2-5、Mesp1、GATA。", "star": false, "ch": "第19章 中胚层的特化与器官发生"}, {"i": 108, "term": "定型内胚层 definitive endoderm", "def": "上胚层细胞经原条迁移、取代脏壁内胚层而形成的胚胎内胚层；Sox17 是其标记，受 Nodal 诱导、BMP 抑制。", "star": true, "ch": "第20章 内胚层：消化与呼吸管道"}, {"i": 109, "term": "前肠 foregut", "def": "肠管最前段，分化出咽、食管、胃、肝、胆囊、胰腺、甲状腺与肺。", "star": true, "ch": "第20章 内胚层：消化与呼吸管道"}, {"i": 110, "term": "假复层纤毛柱状上皮", "def": "呼吸道上皮，由梭形、锥形、柱状和杯状细胞组成，核位置参差似多层，但每个细胞基底部都附于基膜，柱状细胞游离面有可摆动纤毛，具保护、分泌、清扫功能。", "star": true, "ch": "第20章 内胚层：消化与呼吸管道"}, {"i": 111, "term": "变形 metamorphosis", "def": "由激素启动的胚后发育，形态结构、生理与生活习性在短期内发生显著改变；幼体主生长扩散，成体主繁殖。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 112, "term": "直接发育", "def": "幼体与成体形态结构基本相同，仅成熟与否之差，如鱼、爬行、鸟、哺乳类。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 113, "term": "次级幼虫 secondary larvae", "def": "与成体体形、体轴相同的幼虫（蝌蚪、毛毛虫），变态是在原体轴上删改旧结构、增加新结构。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 114, "term": "完全变态", "def": "经卵→幼虫→蛹→成虫，幼虫与成虫形态截然不同，如蚕、蝶、蜜蜂。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 115, "term": "成虫盘 imaginal discs", "def": "幼虫体内未分化细胞团（三龄幼虫约 19 个），变态后发育为腿、翅、触角等成体结构。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 116, "term": "保幼激素 JH", "def": "与 20E 协同决定蜕皮方向——高 JH 蜕出幼虫，低 JH 成蛹，无 JH 成虫。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 117, "term": "多线染色体", "def": "核内有丝分裂产生多股染色单体平行排列，处永久间期，有横带间带；疏松区（膨突）处 DNA 松开、正在转录。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 118, "term": "成体雏形 imaginal rudiment", "def": "海胆幼虫左侧体腔囊形成的成体原基，成体几乎全部由它发育。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 119, "term": "胚芽 blastema", "def": "再生时局部细胞增殖或迁移形成的未分化细胞团，生长分化后取代受损组织。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 120, "term": "垂唇 hypostome", "def": "水螅口周圆锥突起，是头部组织中心，产头部激活信号与头部抑制信号（沿体轴递减梯度）。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 121, "term": "新建再生 epimorphosis", "def": "成体结构去分化成胚芽、再分化成新结构，如蝾螈肢、斑马鱼鳍。", "star": true, "ch": "第21、22章 变态与再生"}, {"i": 122, "term": "cNeoblast", "def": "涡虫克隆性成体多能干细胞，标记 Smedwi-1；单个细胞即可产生所有细胞类型并恢复再生能力。", "star": true, "ch": "第21、22章 变态与再生"}];
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var root = document.documentElement;
+
+/* 倒计时 */
+var ex = new Date('2027-01-08T10:30:00+08:00');
+var dd = Math.ceil((ex - new Date()) / 86400000);
+var cd = $('#cd');
+if (cd) cd.textContent = dd > 0 ? ('距考试还有 ' + dd + ' 天') : (dd === 0 ? '今天考试' : '考试已结束');
+
+/* 主题 */
+var THEME_KEY = 'fzbio_theme';
+var theme = 'auto';
+try { theme = localStorage.getItem(THEME_KEY) || 'auto'; } catch(e) {}
+function applyTheme(t){
+  root.setAttribute('data-theme', t);
+  $('#btnTheme').textContent = t === 'dark' ? '☾' : (t === 'light' ? '☀' : '◐');
+  try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+}
+applyTheme(theme);
+$('#btnTheme').addEventListener('click', function(){
+  theme = theme === 'auto' ? 'dark' : (theme === 'dark' ? 'light' : 'auto');
+  applyTheme(theme);
+});
+
+/* 字号 */
+var FS_KEY = 'fzbio_fs';
+var fs = 17;
+try { fs = parseInt(localStorage.getItem(FS_KEY) || '17', 10) || 17; } catch(e) {}
+function applyFs(v){
+  fs = v;
+  root.style.setProperty('--fs', v + 'px');
+  try { localStorage.setItem(FS_KEY, String(v)); } catch(e) {}
+  $$('.fs').forEach(function(b){ b.classList.toggle('on', parseInt(b.dataset.fs, 10) === v); });
+}
+applyFs(fs);
+$$('.fs').forEach(function(b){
+  b.addEventListener('click', function(){ applyFs(parseInt(b.dataset.fs, 10)); });
+});
+
+/* 视图 */
+var views = { toc: $('#view-toc'), text: $('#view-text'), cards: $('#view-cards') };
+function showView(name){
+  Object.keys(views).forEach(function(k){ views[k].classList.toggle('active', k === name); });
+  $$('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.view === name); });
+  document.body.classList.toggle('in-text', name === 'text');
+  window.scrollTo(0, 0);
+}
+$$('.tab').forEach(function(b){
+  b.addEventListener('click', function(){ showView(b.dataset.view); });
+});
+
+/* 跳转 */
+function jumpTo(id){
+  var el = document.getElementById(id);
+  if (!el) return;
+  showView('text');
+  setTimeout(function(){
+    el.scrollIntoView({ block: 'start' });
+    el.classList.add('flash');
+    setTimeout(function(){ el.classList.remove('flash'); }, 1500);
+  }, 40);
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-target]') : null;
+  if (!t) return;
+  e.preventDefault();
+  if (t.closest('#results')) closeSearch();
+  jumpTo(t.getAttribute('data-target'));
+});
+
+/* 回到顶部 */
+function syncTop(){
+  var on = document.body.classList.contains('in-text') && window.scrollY > 500;
+  document.body.classList.toggle('top', on);
+}
+window.addEventListener('scroll', syncTop, { passive: true });
+syncTop();
+$('#top').addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* 搜索 */
+var INDEX = null;
+function buildIndex(){
+  if (INDEX) return INDEX;
+  INDEX = [];
+  var els = $$('#doc h2, #doc h3, #doc h4, #doc li, #doc p, #doc tr, #doc blockquote');
+  var cur = '';
+  els.forEach(function(el, n){
+    if (el.tagName === 'H2') cur = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!el.id) el.id = 'n' + n;
+    INDEX.push({ id: el.id, ctx: cur, text: el.textContent.replace(/\s+/g, ' ').trim() });
+  });
+  return INDEX;
+}
+function esc(s){
+  return s.replace(/[&<>]/g, function(c){ return c === '&' ? '&amp;' : (c === '<' ? '&lt;' : '&gt;'); });
+}
+function openSearch(){
+  $('#searchWrap').classList.remove('hidden');
+  buildIndex();
+  setTimeout(function(){ $('#q').focus(); }, 60);
+  runSearch();
+}
+function closeSearch(){ $('#searchWrap').classList.add('hidden'); }
+function runSearch(){
+  var q = $('#q').value.trim();
+  var box = $('#results');
+  if (!q) { box.innerHTML = '<div class="rempty">输入关键词开始搜索</div>'; return; }
+  var idx = buildIndex(), out = [], seen = {}, n = 0, ql = q.toLowerCase();
+  for (var i = 0; i < idx.length && n < 80; i++) {
+    var t = idx[i].text;
+    if (!t || seen[t]) continue;
+    var p = t.toLowerCase().indexOf(ql);
+    if (p < 0) continue;
+    seen[t] = 1;
+    var a = Math.max(0, p - 14), b = Math.min(t.length, p + q.length + 34);
+    var snip = (a > 0 ? '…' : '') + esc(t.slice(a, p)) + '<mark>' + esc(t.slice(p, p + q.length)) +
+               '</mark>' + esc(t.slice(p + q.length, b)) + (b < t.length ? '…' : '');
+    out.push('<button class="ritem" data-target="' + idx[i].id + '"><div class="rctx">' +
+             esc(idx[i].ctx) + '</div>' + snip + '</button>');
+    n++;
+  }
+  box.innerHTML = out.length ? out.join('') : '<div class="rempty">没有找到「' + esc(q) + '」</div>';
+}
+$('#btnSearch').addEventListener('click', openSearch);
+$('#qclose').addEventListener('click', closeSearch);
+$('#q').addEventListener('input', runSearch);
+
+/* 名词卡 */
+var KNOWN_KEY = 'fzbio_known';
+var known = {};
+try { (JSON.parse(localStorage.getItem(KNOWN_KEY) || '[]') || []).forEach(function(i){ known[i] = 1; }); } catch(e) {}
+function saveKnown(){
+  var arr = Object.keys(known).filter(function(k){ return known[k]; }).map(Number);
+  try { localStorage.setItem(KNOWN_KEY, JSON.stringify(arr)); } catch(e) {}
+}
+
+var chapters = [];
+CARDS.forEach(function(c){ if (chapters.indexOf(c.ch) < 0) chapters.push(c.ch); });
+var sel = $('#chFilter');
+sel.innerHTML = '<option value="all">全部章节</option>' +
+  chapters.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+
+var queue = [], pos = 0, flipped = false, shuffled = false;
+function filterCards(){
+  var ch = sel.value, starOnly = $('#starOnly').checked, unseen = $('#unseenOnly').checked;
+  var arr = CARDS.filter(function(c){
+    if (ch !== 'all' && c.ch !== ch) return false;
+    if (starOnly && !c.star) return false;
+    if (unseen && known[c.i]) return false;
+    return true;
+  });
+  if (shuffled) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+  }
+  queue = arr; pos = 0; flipped = false;
+  render();
+}
+function render(){
+  var total = queue.length;
+  var kn = queue.filter(function(c){ return known[c.i]; }).length;
+  $('#progTxt').textContent = '已掌握 ' + kn + ' / ' + total;
+  $('#progPct').textContent = total ? Math.round(kn / total * 100) + '%' : '';
+  $('#progBar').style.width = (total ? kn / total * 100 : 0) + '%';
+  if (!total) {
+    $('#cardCh').textContent = '';
+    $('#cardTerm').textContent = '本组已全部标记掌握';
+    $('#cardDef').textContent = '';
+    $('#cardDef').style.display = 'none';
+    $('#cardHint').textContent = '可切换章节，或点「全部重来」清空进度';
+    return;
+  }
+  var c = queue[pos];
+  $('#cardCh').textContent = c.ch + (c.star ? ' · ★' : '');
+  $('#cardTerm').textContent = c.term;
+  var def = $('#cardDef');
+  def.innerHTML = c.def;
+  def.style.display = flipped ? 'block' : 'none';
+  $('#cardHint').textContent = flipped ? '点击卡片收起答案' : '点击卡片看定义';
+}
+function step(d){
+  if (!queue.length) return;
+  pos = (pos + d + queue.length) % queue.length;
+  flipped = false;
+  render();
+}
+$('#card').addEventListener('click', function(){ flipped = !flipped; render(); });
+$('#btnPrev').addEventListener('click', function(){ step(-1); });
+$('#btnNext').addEventListener('click', function(){ step(1); });
+$('#btnShuffle').addEventListener('click', function(){ shuffled = true; filterCards(); });
+$('#btnGood').addEventListener('click', function(){
+  var c = queue[pos];
+  if (!c) return;
+  known[c.i] = 1; saveKnown();
+  if ($('#unseenOnly').checked) { filterCards(); return; }
+  step(1);
+});
+$('#btnBad').addEventListener('click', function(){
+  var c = queue[pos];
+  if (!c) return;
+  delete known[c.i]; saveKnown();
+  step(1);
+});
+$('#btnReset').addEventListener('click', function(){
+  if (!confirm('清空全部「已掌握」记录？')) return;
+  known = {}; saveKnown(); filterCards();
+});
+sel.addEventListener('change', filterCards);
+$('#starOnly').addEventListener('change', filterCards);
+$('#unseenOnly').addEventListener('change', filterCards);
+
+filterCards();
+
+/* Service Worker：离线缓存 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>

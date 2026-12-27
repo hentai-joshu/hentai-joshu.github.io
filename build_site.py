@@ -391,6 +391,7 @@ TEMPLATE = r'''<!doctype html>
     <button class="tab" data-view="text">全文</button>
     <button class="tab" data-view="cards">自测</button>
   </nav>
+  <a class="icon" href="./fzbio/" title="切换到发育生物学复习站" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🧬</a>
   <button class="icon" id="btnSearch" title="搜索">🔍</button>
   <button class="icon" id="btnTheme" title="切换主题">◐</button>
 </header>
@@ -773,11 +774,12 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k.indexOf('zymed-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.indexOf('/fzbio/') !== -1) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then(function (r) {
       var cp = r.clone();
