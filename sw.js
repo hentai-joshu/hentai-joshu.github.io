@@ -1,4 +1,4 @@
-const CACHE = 'zymed-2734639271';
+const CACHE = 'zymed-86b32b654b';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -11,7 +11,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
-  if (e.request.url.indexOf('/fzbio/') !== -1) return;
+  if (e.request.url.indexOf('/fzbio/') !== -1 || e.request.url.indexOf('/nutrition/') !== -1) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then(function (r) {
       var cp = r.clone();

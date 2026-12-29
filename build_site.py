@@ -392,6 +392,7 @@ TEMPLATE = r'''<!doctype html>
     <button class="tab" data-view="cards">自测</button>
   </nav>
   <a class="icon" href="./fzbio/" title="切换到发育生物学复习站" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🧬</a>
+  <a class="icon" href="./nutrition/" title="切换到临床营养学复习站" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🥗</a>
   <button class="icon" id="btnSearch" title="搜索">🔍</button>
   <button class="icon" id="btnTheme" title="切换主题">◐</button>
 </header>
@@ -779,7 +780,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
-  if (e.request.url.indexOf('/fzbio/') !== -1) return;
+  if (e.request.url.indexOf('/fzbio/') !== -1 || e.request.url.indexOf('/nutrition/') !== -1) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then(function (r) {
       var cp = r.clone();
