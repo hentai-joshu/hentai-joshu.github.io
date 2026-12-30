@@ -136,3 +136,9 @@ dialog.wide{width:min(785px,calc(100vw - 32px))}dialog::backdrop{background:#192
 .pi-item.plain small{flex:none;color:var(--muted);min-width:22px;font-variant-numeric:tabular-nums}
 .pi-item.plain p{font-size:14px;line-height:1.75;color:var(--secondary)}
 @media (max-width:660px){.past-hero,.past-info-box,.past-rank,.past-papers{padding:21px var(--gutter) 23px}.past-hero h2{font-size:24px}.past-cta{gap:9px}.past-cta .primary,.past-cta .outline{font-size:14px;padding:10px 12px}}
+
+.past-hero .past-cta:first-child{margin-top:0}
+.past-info .info-body{padding:8px 0 4px}
+.past-info .info-body .pi-row:first-child{border-top:0}
+.past-info{margin-bottom:14px}
+.past-hero .past-filters{padding-top:0;border-top:0}

@@ -151,6 +151,12 @@ dialog.wide{width:min(785px,calc(100vw - 32px))}dialog::backdrop{background:#192
 .pi-item.plain small{flex:none;color:var(--muted);min-width:22px;font-variant-numeric:tabular-nums}
 .pi-item.plain p{font-size:14px;line-height:1.75;color:var(--secondary)}
 @media (max-width:660px){.past-hero,.past-info-box,.past-rank,.past-papers{padding:21px var(--gutter) 23px}.past-hero h2{font-size:24px}.past-cta{gap:9px}.past-cta .primary,.past-cta .outline{font-size:14px;padding:10px 12px}}
+
+.past-hero .past-cta:first-child{margin-top:0}
+.past-info .info-body{padding:8px 0 4px}
+.past-info .info-body .pi-row:first-child{border-top:0}
+.past-info{margin-bottom:14px}
+.past-hero .past-filters{padding-top:0;border-top:0}
 </style>
 </head>
 <body>
@@ -522,30 +528,28 @@ function startPast(renew=false,hotOnly=false) {
   state.active=key;undoData=null;save();go('practice');
 }
 function pastView() {
-  const pmeta=past||{note:'',papers:[],examInfo:[],groups:[]};
+  const pmeta=past||{papers:[],examInfo:[],groups:[]};
   const all=pastPool(false),ranked=all.slice().sort((a,b)=>b.past.weight-a.past.weight||b.past.times-a.past.times||a.ch-b.ch);
   const hot=ranked.filter(c=>c.past.times>=2);
   const shown=showAllPast?ranked:ranked.slice(0,45);
   const groups=pmeta.groups.length>1;
-  const examInfo=pmeta.examInfo.length?`<div class="paper past-info-box"><h3>题型与考情参考</h3>${pmeta.examInfo.map(it=>`<div class="pi-row"><b>${h(it.label)}</b><p>${h(it.text)}</p>${it.url?`<a href="${h(it.url)}" target="_blank" rel="noopener">${h(it.source||'查看出处')} ↗</a>`:''}</div>`).join('')}</div>`:'';
+  const examInfo=pmeta.examInfo.length?`<details class="chunk past-info"><summary>考情参考${icon('down')}</summary><div class="info-body">${pmeta.examInfo.map(it=>`<div class="pi-row"><b>${h(it.label)}</b><p>${h(it.text)}</p>${it.url?`<a href="${h(it.url)}" target="_blank" rel="noopener">${h(it.source||'查看出处')} ↗</a>`:''}</div>`).join('')}</div></details>`:'';
   const papers=(pmeta.papers||[]).map(pp=>{
     const items=pp.items.map((it,i)=>it.card
       ?`<div class="pi-item"><button class="pi-q" data-act="single" data-id="${it.card}"><small>${i+1}</small><span>${h(it.t)}</span></button>${icon('right')}</div>`
       :`<div class="pi-item plain"><small>${i+1}</small><p>${h(it.t)}</p></div>`).join('');
-    return `<details class="chunk"><summary>${h(pp.term)}${pp.group?' · '+h(pp.group):''}（${pp.items.length} 条）${icon('down')}</summary><div class="prose"><p class="pi-note">${h(pp.title)}${pp.note?'　'+h(pp.note):''}</p><p><a href="${h(pp.url)}" target="_blank" rel="noopener">CC98 原帖 #${h(pp.tid||pp.id)} ↗</a></p>${items}</div></details>`;
+    return `<details class="chunk"><summary>${h(pp.term)}${pp.group?' · '+h(pp.group):''}${icon('down')}</summary><div class="prose"><p class="pi-note"><a href="${h(pp.url)}" target="_blank" rel="noopener">原帖 #${h(pp.tid||pp.id)} ↗</a>${pp.note?' · '+h(pp.note):''}</p>${items}</div></details>`;
   }).join('');
   return `<div class="past-wrap">
-    <article class="paper past-hero"><div class="meta"><span>历年回忆题优先</span></div><h2>先背反复考过的题</h2><p class="past-lead">${h(pmeta.note)}</p>
-      <div class="past-cta">${btn('paststart',(state.rounds.past?.queue.length?'继续刷历年题':'开始刷历年题')+icon('next'),'primary')}${hot.length&&hot.length<all.length?btn('past-hot',`高频必练（${hot.length}）`,'outline'):''}</div>
+    <article class="paper past-hero">
+      <div class="past-cta">${btn('paststart',(state.rounds.past?.queue.length?'继续刷历年题':'刷历年题')+icon('next'),'primary')}${hot.length&&hot.length<all.length?btn('past-hot',`高频必练（${hot.length}）`,'outline'):''}</div>
       <div class="past-filters">${selPastChapter(all)}${groups?selPastGroup(all):''}${btn('past-renew',icon('repeat')+'换一批','textlink')}</div>
     </article>
-    ${examInfo}
-    <section class="paper past-rank"><div class="pr-head"><h3>优先题榜（按考频与班级排序）</h3><small>${ranked.length} 题</small></div>
-      <p class="pr-hint">点题目立即单练；点右侧书签加入收藏。年份标签在题目下方。</p>
+    <section class="paper past-rank"><div class="pr-head"><h3>按考频排序</h3><small>${ranked.length} 题</small></div>
       <div class="list-cards">${shown.map(c=>`<div class="task"><button data-act="single" data-id="${c.id}"><small>第 ${pad(c.ch)} 章 · ${h(c.past.kind)} · ${c.past.times>=2?'考过 '+c.past.times+' 次':(c.past.times===1?'考过 1 次':'年份未标考点')}${state.pastGroup?'':' · '+h(c.past.group)}</small><span>${h(c.q)}</span></button>${starBtn(c)}</div>`).join('')}</div>
       ${ranked.length>shown.length?btn('past-all',`展开全部 ${ranked.length} 题`,'outline past-more'):''}
     </section>
-    ${papers?`<section class="paper past-papers"><h3>原卷回忆汇编与出处</h3><p class="pr-hint">保留原帖的分题原貌；编号行可点即练（已整理成卡的题），纯文字行为原帖考点概述或未单独制卡的题目。一切为考生回忆，非官方真题。</p>${papers}</section>`:''}
+    ${papers||examInfo?`<section class="paper past-papers"><h3>原卷</h3>${papers}${examInfo}</section>`:''}
   </div>`;
 }
 function selPastChapter(all){return btn('pastchapter',(state.pastChapter?'第 '+pad(state.pastChapter)+' 章':'全部章节')+icon('down'),'small-btn','aria-haspopup="dialog"');}

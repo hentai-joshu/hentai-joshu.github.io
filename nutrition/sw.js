@@ -1,5 +1,5 @@
 const prefix = 'lcyn-';
-const cacheName = prefix + '4996290a350f';
+const cacheName = prefix + 'd9d75ee5964f';
 const root = self.registration.scope;
 const assets = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = assets.map(p => new URL(p, root).href);
