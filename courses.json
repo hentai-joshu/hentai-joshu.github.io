@@ -1,5 +1,6 @@
 [
   {"id":"tcm", "title":"中医学", "path":"", "legacy":"zy", "cache":"zymed", "art":"ginkgo"},
   {"id":"fzbio", "title":"发育生物学", "path":"fzbio", "legacy":"fzbio", "cache":"fzbio", "art":"embryo"},
-  {"id":"nutrition", "title":"临床营养学", "path":"nutrition", "legacy":"lcyn", "cache":"lcyn", "art":"pear"}
+  {"id":"nutrition", "title":"临床营养学", "path":"nutrition", "legacy":"lcyn", "cache":"lcyn", "art":"pear"},
+  {"id":"ecology", "title":"生态学基础及实验", "path":"ecology", "legacy":"ecology", "cache":"ecology", "art":"fern"}
 ]
