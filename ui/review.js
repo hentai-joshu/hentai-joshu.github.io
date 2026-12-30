@@ -22,6 +22,7 @@ function createReview(cards, saved, legacy, day) {
   }
   return { version: 1, migrated: true, items: progress, rounds, mode: saved?.mode || 'mixed',
     chapter: saved?.chapter || 0, size: saved?.size || 10, active: saved?.active || '',
+    pastChapter: saved?.pastChapter || 0, pastGroup: saved?.pastGroup || '',
     last: saved?.last || {}, day };
 }
 function mix(items) {
@@ -35,17 +36,21 @@ function mix(items) {
 function dueOn(p, day) { return p?.due != null && p.due <= day; }
 function choose(cards, state, source, day) {
   const p = c => state.items[c.id];
-  const filter = c => source === 'due' ? dueOn(p(c), day) : source === 'errors' ? p(c)?.wrong :
+  const filter = c => source === 'past' ? !!c.past : source === 'due' ? dueOn(p(c), day) : source === 'errors' ? p(c)?.wrong :
     source === 'saved' ? p(c)?.star : source === 'unseen' ? p(c)?.due == null : true;
   const list = cards.filter(filter);
   // Fewer successful recalls, neglected items and older mistakes win ties. Rotate chapters.
+  // Past-exam questions are high priority: never ahead of overdue mistakes, but ahead of
+  // ordinary unseen questions when they themselves are unpractised or still weak.
   function priority(c) {
     if (p(c)?.wrong && dueOn(p(c), day)) return 0;
     if (dueOn(p(c), day)) return 1;
+    if (c.past && (p(c)?.due == null || (p(c)?.level || 0) < 2)) return 1.6;
     if (p(c)?.due == null) return 2;
     return 3;
   }
-  const order = mix(list).sort((a,b) => priority(a) - priority(b) || (p(a)?.due || 0) - (p(b)?.due || 0)
+  const weight = c => c.past ? c.past.weight || 0 : 0;
+  const order = mix(list).sort((a,b) => priority(a) - priority(b) || weight(b) - weight(a) || (p(a)?.due || 0) - (p(b)?.due || 0)
     || (p(a)?.level || 0) - (p(b)?.level || 0) || (a.rank ?? 100) - (b.rank ?? 100));
   const result = [];
   while (order.length && result.length < state.size) {

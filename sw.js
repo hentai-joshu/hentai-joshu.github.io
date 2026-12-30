@@ -1,5 +1,5 @@
 const prefix = 'zymed-';
-const cacheName = prefix + 'c0bc0f45a5c0';
+const cacheName = prefix + '4adf59083a02';
 const root = self.registration.scope;
 const assets = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = assets.map(p => new URL(p, root).href);

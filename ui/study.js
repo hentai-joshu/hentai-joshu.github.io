@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $ = selector => document.querySelector(selector);
-const {course, courses, chapters, cards} = JSON.parse($('#data').textContent);
+const {course, courses, chapters, cards, past} = JSON.parse($('#data').textContent);
 const byId = new Map(cards.map(c => [c.id,c]));
 const chapter = n => chapters.find(ch => ch.n === Number(n));
 const pad = n => String(n).padStart(2,'0');
@@ -23,6 +23,7 @@ const paths = {
  study:'m5 12 4.5 4.5L19 7m-7 14a9 9 0 1 0 0-18 9 9 0 0 0 0 18',
  change:'M4 9h16l-4-4m4 10H4l4 4',
  undo:'M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2',
+ past:'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 12h6M9 16h4',
 };
 function icon(type, cls='') {
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[type]}"/></svg>`;
@@ -45,12 +46,12 @@ if (!chapter(state.chapter)) state.chapter=0;
 const save = () => put(storageKey,JSON.stringify(state));
 const item = c => state.items[c.id];
 const modes = {mixed:'混合练习',recall:'回忆题',choice:'单选题'};
-const labels = {all:'综合练习',due:'到期复习',errors:'错题',saved:'收藏',unseen:'未练',seen:'已练',retry:'本轮错题',single:'单题练习'};
-const tabs = {practice:'练习',notes:'章节笔记',shelf:'复习本'};
+const labels = {all:'综合练习',due:'到期复习',errors:'错题',saved:'收藏',unseen:'未练',seen:'已练',retry:'本轮错题',single:'单题练习',past:'历年题'};
+const tabs = past ? {practice:'练习',past:'历年题',notes:'章节笔记',shelf:'复习本'} : {practice:'练习',notes:'章节笔记',shelf:'复习本'};
 const modal = $('#modal');
 const root = document.documentElement;
 const panel = $('#panel');
-let mode = 'practice', section = 0, shelf = 'errors', toastTimer, draftTimer, undoData, searchText = '';
+let mode = 'practice', section = 0, shelf = 'errors', toastTimer, draftTimer, undoData, searchText = '', showAllPast = false;
 const themeKey='wenxi:theme', fontKey='wenxi:font';
 let theme=read(themeKey)||read(course.legacy+'_theme')||'auto';
 let size=Math.max(15,Math.min(22,Number(read(fontKey)||read(course.legacy+'_fs'))||17));
@@ -144,13 +145,17 @@ function render() {
   let filters='';
   if(mode==='practice') {
     if(r.src==='all')filters=sel('chapter',state.chapter?'第 '+pad(state.chapter)+' 章':'全部章节')+sel('mode',modes[state.mode])+sel('size',state.size+' 题');
+    else if(r.src==='past')filters=btn('pasthome',icon('back')+'历年题主页','textlink')+`<span class="scope">历年题 · ${h(pastScopeLabel())}</span>`;
+    else if(r.src==='single'&&byId.get(r.ids[0])?.past)filters=btn('pasthome',icon('back')+'返回历年题','textlink')+`<span class="scope">单题练习</span>`;
     else filters=btn('normal',icon('back')+'返回练习','textlink')+`<span class="scope">${labels[r.src]}</span>`;
+  } else if(mode==='past') {
+    filters=`<span>共 ${pastPool().length} 道相关回忆题</span>`+sel('size','每轮 '+state.size+' 题');
   } else if(mode==='notes') {
     filters= section?btn('index',icon('back')+'全部章节','textlink')+sel('notes-switch','第 '+pad(section)+' 章'):
       `<span>共 ${chapters.length} 章</span>`+btn('search',icon('search')+'查笔记','textlink');
   } else filters=`<span>已练 ${bySource('seen').length} / ${cards.length} 题</span>`+sel('size','每轮 '+state.size+' 题');
   $('#filters').innerHTML=filters;
-  $('#body').innerHTML=mode==='practice'?practiceView(r):mode==='notes'?notesView():shelfView();
+  $('#body').innerHTML=mode==='practice'?practiceView(r):mode==='past'?pastView():mode==='notes'?notesView():shelfView();
 }
 function practiceView(r) {
   if (!r.queue.length) return summary(r);
@@ -175,7 +180,8 @@ function practiceView(r) {
   if (r.answer||r.revealed) {
     const miss=r.answer?.quality==='again';
     const text=choice?(miss?'选错了，正确答案是 '+c.choices[0]:'答对了'):'参考答案';
-    content+=`<div class="solution${miss?' miss':''}" role="status"><strong>${h(text)}</strong><p>${rich(c.a)}</p></div>`;
+    const paras=String(c.a).split(/\n+/).filter(s=>s.trim()).map(s=>`<p>${rich(s)}</p>`).join('');
+    content+=`<div class="solution${miss?' miss':''}" role="status"><strong>${h(text)}</strong>${paras}${pastAnswerMeta(c)}</div>`;
   }
   let actions='';
   if(r.answer) {
@@ -191,19 +197,80 @@ function practiceView(r) {
   const info=undoData?btn('undo',icon('undo')+'撤销上题','subtle'):'';
   const below=`<div class="under">${info || (due && r.src==='all'?btn('due',icon('clock')+`${due} 题到期`,'subtle'):'<span></span>')}${r.queue.length>1&&!r.answer&&!r.revealed?btn('skip','稍后再答'+icon('next'),'subtle'):''}</div>`;
   return `<article class="paper exercise"><div class="topline"><div class="counter"><b>${pad(currentIndex)}</b><span>/</span>${pad(total)}</div><div class="track" aria-hidden="true">${trail}</div>${stamp}${starBtn(c)}</div>
-    <div class="meta"><span>${choice?'单选':'回忆'}</span><em></em>第 ${pad(c.ch)} 章　${h(chapter(c.ch).title)}</div>
-    <h2 id="question" tabindex="-1">${rich(c.q)}</h2>${content}${foot}</article>${below}`;
+    <div class="meta"><span>${c.past?'历年题 · '+h(c.past.kind):choice?'单选':'回忆'}</span><em></em>第 ${pad(c.ch)} 章　${h(chapter(c.ch).title)}</div>
+    <h2 id="question" tabindex="-1">${rich(c.q)}</h2>${c.past?pastBadgeLine(c):''}${content}${foot}</article>${below}`;
 }
+function pastBadgeLine(c) {
+  const tags=`<div class="past-tags"><span class="pt-times">${c.past.times>=2?'考过 '+c.past.times+' 次':(c.past.times===1?'考过 1 次':'年份未标考点')}</span><span>${h(c.past.group)}</span>${c.past.verify?'<span class="pt-warn">答案待核对</span>':''}</div>`;
+  const hits=c.past.hits.length?`<div class="past-hits">${c.past.hits.map(x=>`<span>${h(x)}</span>`).join('')}</div>`:'';
+  return tags+hits;
+}
+function pastPaperById(id){return (past?.papers||[]).find(p=>String(p.id)===String(id));}
+function pastAnswerMeta(c) {
+  if(!c.past)return '';
+  const links=c.past.papers.map(id=>{const p=pastPaperById(id);return p?`<a href="${h(p.url)}" target="_blank" rel="noopener">原帖 ${h(p.tid||id)} ↗</a>`:'';}).join('');
+  return `<div class="past-source">答案来源：${h(c.past.answerSource)}${links?`<span class="ps-links">${links}</span>`:''}</div>`+
+    (c.past.note?`<div class="past-note">${h(c.past.note)}</div>`:'');
+}
+function pastPool(hotOnly=false) {
+  return cards.filter(c=>c.past&&(!state.pastChapter||c.ch===state.pastChapter)&&(!state.pastGroup||c.past.group===state.pastGroup)&&(!hotOnly||c.past.times>=2));
+}
+function pastScopeLabel() {
+  const parts=[];
+  if(state.pastGroup)parts.push(state.pastGroup);
+  if(state.pastChapter)parts.push('第 '+pad(state.pastChapter)+' 章');
+  return parts.length?parts.join(' · '):'全部来源';
+}
+function startPast(renew=false,hotOnly=false) {
+  const key=hotOnly?'past-hot':'past';
+  const scope=[state.pastChapter||0,state.pastGroup||''].join('|');
+  let round=state.rounds[key];
+  if(renew||!round||round.scope!==scope||!round.queue.length){
+    const deck=pastPool(hotOnly).length?pastPool(hotOnly):pastPool(false);
+    const ids=choose(deck,state,'past',today);
+    state.rounds[key]=Object.assign(newRound(ids,today),{src:'past',scope,hot:hotOnly});
+  }
+  state.active=key;undoData=null;save();go('practice');
+}
+function pastView() {
+  const pmeta=past||{note:'',papers:[],examInfo:[],groups:[]};
+  const all=pastPool(false),ranked=all.slice().sort((a,b)=>b.past.weight-a.past.weight||b.past.times-a.past.times||a.ch-b.ch);
+  const hot=ranked.filter(c=>c.past.times>=2);
+  const shown=showAllPast?ranked:ranked.slice(0,45);
+  const groups=pmeta.groups.length>1;
+  const examInfo=pmeta.examInfo.length?`<div class="paper past-info-box"><h3>题型与考情参考</h3>${pmeta.examInfo.map(it=>`<div class="pi-row"><b>${h(it.label)}</b><p>${h(it.text)}</p>${it.url?`<a href="${h(it.url)}" target="_blank" rel="noopener">${h(it.source||'查看出处')} ↗</a>`:''}</div>`).join('')}</div>`:'';
+  const papers=(pmeta.papers||[]).map(pp=>{
+    const items=pp.items.map((it,i)=>it.card
+      ?`<div class="pi-item"><button class="pi-q" data-act="single" data-id="${it.card}"><small>${i+1}</small><span>${h(it.t)}</span></button>${icon('right')}</div>`
+      :`<div class="pi-item plain"><small>${i+1}</small><p>${h(it.t)}</p></div>`).join('');
+    return `<details class="chunk"><summary>${h(pp.term)}${pp.group?' · '+h(pp.group):''}（${pp.items.length} 条）${icon('down')}</summary><div class="prose"><p class="pi-note">${h(pp.title)}${pp.note?'　'+h(pp.note):''}</p><p><a href="${h(pp.url)}" target="_blank" rel="noopener">CC98 原帖 #${h(pp.tid||pp.id)} ↗</a></p>${items}</div></details>`;
+  }).join('');
+  return `<div class="past-wrap">
+    <article class="paper past-hero"><div class="meta"><span>历年回忆题优先</span></div><h2>先背反复考过的题</h2><p class="past-lead">${h(pmeta.note)}</p>
+      <div class="past-cta">${btn('paststart',(state.rounds.past?.queue.length?'继续刷历年题':'开始刷历年题')+icon('next'),'primary')}${hot.length&&hot.length<all.length?btn('past-hot',`高频必练（${hot.length}）`,'outline'):''}</div>
+      <div class="past-filters">${selPastChapter(all)}${groups?selPastGroup(all):''}${btn('past-renew',icon('repeat')+'换一批','textlink')}</div>
+    </article>
+    ${examInfo}
+    <section class="paper past-rank"><div class="pr-head"><h3>优先题榜（按考频与班级排序）</h3><small>${ranked.length} 题</small></div>
+      <p class="pr-hint">点题目立即单练；点右侧书签加入收藏。年份标签在题目下方。</p>
+      <div class="list-cards">${shown.map(c=>`<div class="task"><button data-act="single" data-id="${c.id}"><small>第 ${pad(c.ch)} 章 · ${h(c.past.kind)} · ${c.past.times>=2?'考过 '+c.past.times+' 次':(c.past.times===1?'考过 1 次':'年份未标考点')}${state.pastGroup?'':' · '+h(c.past.group)}</small><span>${h(c.q)}</span></button>${starBtn(c)}</div>`).join('')}</div>
+      ${ranked.length>shown.length?btn('past-all',`展开全部 ${ranked.length} 题`,'outline past-more'):''}
+    </section>
+    ${papers?`<section class="paper past-papers"><h3>原卷回忆汇编与出处</h3><p class="pr-hint">保留原帖的分题原貌；编号行可点即练（已整理成卡的题），纯文字行为原帖考点概述或未单独制卡的题目。一切为考生回忆，非官方真题。</p>${papers}</section>`:''}
+  </div>`;
+}
+function selPastChapter(all){return btn('pastchapter',(state.pastChapter?'第 '+pad(state.pastChapter)+' 章':'全部章节')+icon('down'),'small-btn','aria-haspopup="dialog"');}
+function selPastGroup(all){return btn('pastgroup',(state.pastGroup||'全部来源')+icon('down'),'small-btn','aria-haspopup="dialog"');}
 function summary(r) {
   if(!r.ids.length) return `<div class="paper empty"><h2>这个范围没有可练的题</h2>${btn('normal','回到综合练习','primary')}</div>`;
   const count = Object.values(r.first).filter(s=>s==='good').length;
   const difficult=r.ids.filter(id=>r.first[id]!=='good');
   let copy=difficult.length?`有 ${difficult.length} 题需要巩固，明天会再出现。`:'这轮都答对了。到期后会优先出现。';
-  const again= r.src==='all'?btn('more','再练一轮'+icon('next'),'primary'):btn('normal','回到练习'+icon('next'),'primary');
+  const again= r.src==='all'?btn('more','再练一轮'+icon('next'),'primary'):r.src==='past'?btn('past-renew','再抽一轮历年题'+icon('next'),'primary'):(r.src==='single'&&byId.get(r.ids[0])?.past)?btn('pasthome','返回历年题主页'+icon('next'),'primary'):btn('normal','回到练习'+icon('next'),'primary');
   return `<article class="paper summary"><div class="meta">本轮完成</div><h2>首次答对或想起 <b>${count} / ${r.ids.length}</b> 题</h2><p>${copy}</p><div class="summary-actions">${difficult.length?btn('retry',icon('repeat')+'再练薄弱题','outline'):''}${again}</div>${difficult.length?listCards(difficult.map(id=>byId.get(id))):''}</article>${undoData?`<div class="under">${btn('undo',icon('undo')+'撤销上题','subtle')}</div>`:''}`;
 }
 function listCards(list) {
-  return `<div class="list-cards">${list.map(c=>`<div class="task"><button data-act="single" data-id="${c.id}"><small>第 ${pad(c.ch)} 章　${scoreLabel(item(c))}</small><span>${h(c.q)}</span></button>${starBtn(c)}</div>`).join('')}</div>`;
+  return `<div class="list-cards">${list.map(c=>`<div class="task"><button data-act="single" data-id="${c.id}"><small>${c.past?'历年题 · '+h(c.past.kind)+' · ':'第 '+pad(c.ch)+' 章　'}${scoreLabel(item(c))}</small><span>${h(c.q)}</span></button>${starBtn(c)}</div>`).join('')}</div>`;
 }
 function shelfView() {
   const list=bySource(shelf).sort((a,b)=>(item(a)?.due||0)-(item(b)?.due||0));
@@ -262,7 +329,7 @@ function search(q='') {
     return i<0?h(s):h(s.slice(0,i))+'<mark>'+h(s.slice(i,i+needle.length))+'</mark>'+h(s.slice(i+needle.length));
   };
   $('#hits').innerHTML=(found.length?`<p class="hint">${found.length} 条结果</p>`:'<p class="hint">没有找到，试试更短的关键词。</p>')+found.slice(0,limit).map(([s,i,t,x])=>
-    btn('hit',`<small>第 ${pad(s.ch)} 章　${s.card?'练习题':s.id?'笔记':'回忆要点'}</small><b>${mark(s.title)}</b><span>${mark(s.text.slice(Math.max(0,x-22),Math.max(x,0)+48))}</span>`,'hit',`data-value="${i}"`)).join('')+(found.length>limit?btn('expand','再显示 35 条','textlink'): '');
+    btn('hit',`<small>第 ${pad(s.ch)} 章　${s.card?(byId.get(s.card)?.past?'历年题':'练习题'):s.id?'笔记':'回忆要点'}</small><b>${mark(s.title)}</b><span>${mark(s.text.slice(Math.max(0,x-22),Math.max(x,0)+48))}</span>`,'hit',`data-value="${i}"`)).join('')+(found.length>limit?btn('expand','再显示 35 条','textlink'): '');
 }
 function find(q='') {
   openPanel('搜索本课',searchBar('搜索笔记和题目',q),true,true);
@@ -443,7 +510,22 @@ function act(action,value,id) {
     case 'size':options('每轮题数',[5,10,20].map(n=>[n,n+' 题']),'setsize',state.size);break;
     case 'setsize':
       state.size=+value;save();close();
-      if(mode==='practice')practice();else render();break;
+      if(mode==='practice'&&(!current()||current().src==='all'))practice();else render();break;
+    case 'pasthome':go('past');break;
+    case 'paststart':startPast(false,false);break;
+    case 'past-hot':startPast(false,true);break;
+    case 'past-renew':startPast(true,state.active==='past-hot');break;
+    case 'past-all':showAllPast=!showAllPast;render();break;
+    case 'pastchapter':{
+      const opts=[[0,'全部章节',cards.filter(x=>x.past).length+' 题']].concat(chapters.map(ch=>[ch.n,pad(ch.n)+'　'+ch.title,cards.filter(x=>x.past&&x.ch===ch.n).length+' 题']));
+      options('历年题章节范围',opts,'set-pastchapter',state.pastChapter||0);break;
+    }
+    case 'set-pastchapter':state.pastChapter=+value;save();close();render();break;
+    case 'pastgroup':{
+      const opts=[['','全部班级来源',cards.filter(x=>x.past).length+' 题']].concat((past?.groups||[]).map(g=>[g,g,cards.filter(x=>x.past&&x.past.group===g).length+' 题']));
+      options('按来源筛选',opts,'set-pastgroup',state.pastGroup||'');break;
+    }
+    case 'set-pastgroup':state.pastGroup=value;save();close();render();break;
     case 'setmode':state.mode=value;practice();break;
     case 'setchapter':case 'drill':
       state.chapter=+value;

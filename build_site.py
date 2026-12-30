@@ -72,8 +72,49 @@ def validate(data):
     assert ns == {c['ch'] for c in cards}
 
 
+def load_past(course):
+    path = ROOT / 'past' / (course['id'] + '.json')
+    if not path.exists():
+        return None
+    past = json.loads(text(path))
+    papers = {str(p['id']): p for p in past.get('papers', [])}
+    ids = set()
+    for p in papers.values():
+        assert p.get('title') and p.get('term') and str(p.get('url', '')).startswith('https://www.cc98.org/')
+        p['items'] = [{'t': it['t'], 'card': it.get('card', '')} if isinstance(it, dict) else {'t': str(it), 'card': ''}
+                      for it in p.get('items', [])]
+    for pc in past.get('cards', []):
+        assert re.fullmatch(r'p[0-9]+', pc['id']) and pc['id'] not in ids, pc['id']
+        ids.add(pc['id'])
+        assert pc['q'] and pc['a'] and isinstance(pc['ch'], int)
+        assert pc.get('kind') and pc.get('group') and pc.get('answerSource'), pc['id']
+        for tid in pc.get('papers', []):
+            assert str(tid) in papers, (pc['id'], tid)
+    for p in papers.values():
+        for it in p['items']:
+            assert it['t']
+            if it['card']:
+                assert it['card'] in ids, (p['id'], it['card'])
+    return past
+
+
 def build(course, courses, out):
     data = json.loads(text(ROOT / 'content' / (course['id'] + '.json')))
+    past = load_past(course)
+    if past:
+        for pc in past['cards']:
+            row = dict(
+                id=pc['id'], ch=pc['ch'], q=pc['q'], a=pc['a'], ref=pc.get('ref', ''),
+                past=dict(kind=pc['kind'], group=pc['group'], terms=pc.get('terms', []),
+                          hits=pc.get('hits', []), weight=pc.get('weight', 1),
+                          times=int(pc['times']) if pc.get('times') is not None else max(1, len(pc.get('hits', []))),
+                          answerSource=pc['answerSource'], papers=[str(x) for x in pc.get('papers', [])],
+                          note=pc.get('note', ''), verify=bool(pc.get('verify', False))))
+            if pc.get('choices'):
+                row['choices'] = [str(x) for x in pc['choices']]
+            data['cards'].append(row)
+        data['past'] = dict(note=past.get('note', ''), papers=past.get('papers', []),
+                            examInfo=past.get('examInfo', []), groups=past.get('groups', []))
     validate(data)
     data.update(course=course, courses=courses)
     title = course['title']

@@ -19,6 +19,8 @@
   - `cards`：`[{id, ch, q, a, ref, legacy, rank, choices?}]`；`choices` 第一个元素是正确答案（前端自动打乱顺序），无 `choices` 则为回忆题。
   - `legacy`：旧版「已掌握」序号数组，用于首次打开时迁移老进度（只读旧键，不改写、不删除）。
   - `ref`：对应笔记小节 `id`，「查笔记」据此定位并摘录相关段落。
+- `past/<id>.json`（可选，历年题题库）：存在时该科自动多出「历年题」页签、高频必练、优先题榜、按班级/来源筛选与原卷汇编；卡片可另带 `choices`（第 0 项为正确答案）作为三选一历年题。格式与校验见 `build_site.py` 的 `load_past()` 及 `past/nutrition.json`。
+- `tools/`：生成 `content/` 与 `past/` 的复现脚本（历年题由 CC98 检索结果与课程笔记交叉校订生成）。
 - `ui/`：共用模板与逻辑。
   - `page.template.html` 页面骨架；`study.css` 样式；`review.js` 复习调度与旧进度迁移；`study.js` 界面交互；`sw.template.js` 离线缓存。
   - `ginkgo.webp` / `pear.webp` / `embryo.webp` 为各科插画，`icon-*.png` 为图标。
@@ -45,6 +47,10 @@ python3 -B build_site.py          # 生成全部三站（本机用系统 python3
 - 想清空某科进度：在该站控制台执行 `localStorage.removeItem('wenxi:1:<id>')` 后刷新（不会影响旧键）。
 
 ## 历史内容导入脚本
+
+## 新增课程与历年题标准流程
+
+给后续 agent 看的完整规范（含 localStorage 进度隔离、CC98 搜题与平行班去重、`content/` 与 `past/` 契约、本地/线上验证规则）见仓库根目录的 `新增课程指南.md`。
 
 把旧版三站 HTML 与笔记转成 `content/*.json` 的一次性导入脚本保留在
 `/Volumes/mly/Documents/学习/大四上/临床营养学/复习站点/编辑/importer.py`（依赖本机 lxml 虚拟环境）。
