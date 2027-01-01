@@ -2065,7 +2065,7 @@
    "kind": "简答",
    "group": "本班 陈军/余超",
    "q": "简答：简述果蝇前后体轴形成与体节分化的调控机制（代表基因及表达顺序）。",
-   "a": "一、母源效应基因建立前后轴（三套系统）\n1. 前部组织中心 bicoid：mRNA 经 3′-UTR 与 Exuperantia、Swallow 结合锚定在卵前端微管；受精后翻译，蛋白由前向后扩散成前高后低梯度，作为转录因子激活 hunchback（头胸部基因）、抑制腹部基因，并抑制 caudal mRNA 翻译。\n2. 后部组织中心 nanos：mRNA 由滋养细胞合成运至后端，经 3′-UTR 与 Oskar、Vasa、Staufen、Tudor 结合定位；受精后翻译成后高前低梯度；Nanos 与 Pumilio 使 hunchback mRNA 脱腺苷酸化、抑制其翻译，允许腹部形成。\n3. 端部系统 torso：Torso 受体分布于全质膜，配体 Torso-like 仅由两端滤泡细胞分泌而在两极激活，下游 tailless、huckebein 决定顶节与尾节。\n4. caudal：Bicoid 抑制其前部翻译，Caudal 蛋白主要分布于后部，参与后部/内胚层图式。\n二、分节基因（合子基因）依次划分体节\n1. 缝隙基因（gap）：受母源梯度调控，表达区约 3 个体节宽，如 hunchback、Krüppel、knirps、giant；突变导致连续几个体节成块缺失。\n2. 配对法则基因（pair-rule）：每隔一节交替表达，如 even-skipped、fushi tarazu 形成 7 条条纹；突变每隔一节缺失。\n3. 体节极化基因（segment polarity）：如 engrailed、wingless，在每节内表达并借 Hh-Wg 互作维持体节边界与极性；突变使每节内部前后极性重复。\n三、同源异型基因（Hox）：决定每个体节的形态身份（如 Ubx、Antp），染色体排列与表达时空共线性。",
+   "a": "一、母源效应基因——建立前后轴（3 套系统）\n1. bicoid（前部）：mRNA 锚定卵前端 → 蛋白前高后低 → 激活 hunchback（头胸基因），抑制 caudal 翻译\n2. nanos（后部）：mRNA 锚定后端 → 蛋白后高前低 → 抑制 hunchback 翻译 → 腹部\n3. torso（端部）：受体遍布全膜，配体只在两端 → 顶节、尾节\n二、合子分节基因——逐级划分体节（顺序固定）\n1. gap 基因：hunchback、Krüppel → 表达区约 3 节宽 → 划大块\n2. pair-rule 基因：even-skipped、fushi tarazu → 隔一节一条，共 7 条\n3. segment polarity 基因：engrailed、wingless → 每节一条 → 定边界与极性\n三、Hox 基因——决定各体节的身份\nUbx、Antp；共线性（染色体排列≈前后表达顺序）\n表达顺序：母源效应基因 → gap → pair-rule → segment polarity → Hox",
    "times": 5,
    "weight": 365,
    "terms": [
