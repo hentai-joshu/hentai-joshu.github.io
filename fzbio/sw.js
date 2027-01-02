@@ -1,5 +1,5 @@
 const prefix = 'fzbio-';
-const cacheName = prefix + 'feae49e17264';
+const cacheName = prefix + '0be39b8e74d4';
 const root = self.registration.scope;
 const assets = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = assets.map(p => new URL(p, root).href);
